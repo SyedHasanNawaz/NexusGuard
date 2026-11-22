@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "NexusGuardDataValidationSchema",
+  "type": "object",
+  "required": ["shape", "dtype", "num_classes", "pixel_range", "missing_values_allowed"],
+  "properties": {
+    "shape": {
+      "type": "array",
+      "items": { "type": "integer" },
+      "minItems": 3,
+      "maxItems": 4,
+      "description": "Expected image dimensions: [N, C, H, W] or [N, H, W]"
+    },
+    "dtype": {
+      "type": "string",
+      "enum": ["float32", "float64", "uint8"]
+    },
+    "num_classes": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 1000
+    },
+    "pixel_range": {
+      "type": "object",
+      "required": ["min", "max"],
+      "properties": {
+        "min": { "type": "number", "minimum": 0.0 },
+        "max": { "type": "number", "maximum": 255.0 }
+      }
+    },
+    "missing_values_allowed": {
+      "type": "boolean"
+    }
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "target_file": "data/raw/dataset.npz",
+  "checks": {
+    "file_existence": {
+      "passed": true,
+      "message": "Target file found (1587236 bytes)",
+      "details": {}
+    },
+    "archive_structure": {
+      "passed": true,
+      "message": "Successfully unpacked valid npz archive keys 'images' and 'labels'",
+      "details": {}
+    },
+    "sample_count": {
+      "passed": true,
+      "message": "Sample count 6000 (minimum required: 1000)",
+      "details": {
+        "num_images": 6000,
+        "num_labels": 6000
+      }
+    },
+    "shape_schema": {
+      "passed": true,
+      "message": "Image tensor shape (6000, 1, 28, 28) matches expected schema (6000, 1, 28, 28)",
+      "details": {
+        "actual_shape": [
+          6000,
+          1,
+          28,
+          28
+        ],
+        "expected_shape": [
+          6000,
+          1,
+          28,
+          28
+        ]
+      }
+    },
+    "missing_corrupted_values": {
+      "passed": true,
+      "message": "Missing/NaN/Inf counts: images_nan=0, images_inf=0, label_nan=0",
+      "details": {
+        "nan_count": 0,
+        "inf_count": 0
+      }
+    },
+    "value_range": {
+      "passed": true,
+      "message": "Pixel bounds [0.0000, 1.0000] within allowed [0.0, 1.0]",
+      "details": {
+        "min_val": 0.0,
+        "max_val": 1.0
+      }
+    },
+    "label_domain": {
+      "passed": true,
+      "message": "Observed classes [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]. Invalid labels found: []",
+      "details": {
+        "classes_found": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "classes_expected": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      }
+    },
+    "class_balance": {
+      "passed": true,
+      "message": "Max/Min class imbalance ratio is 1.31 (threshold: <= 3.0)",
+      "details": {
+        "class_counts": {
+          "0": 592,
+          "1": 671,
+          "2": 581,
+          "3": 608,
+          "4": 623,
+          "5": 514,
+          "6": 608,
+          "7": 651,
+          "8": 551,
+          "9": 601
+        },
+        "imbalance_ratio": 1.31
+      }
+    }
+  },
+  "summary": {
+    "num_samples": 6000,
+    "pixel_min": 0.0,
+    "pixel_max": 1.0,
+    "class_distribution": {
+      "0": 592,
+      "1": 671,
+      "2": 581,
+      "3": 608,
+      "4": 623,
+      "5": 514,
+      "6": 608,
+      "7": 651,
+      "8": 551,
+      "9": 601
+    },
+    "overall_status": "PASSED"
+  },
+  "passed": true
+}

@@ -1,0 +1,12 @@
+{
+  "rule_based_majority": {
+    "val_accuracy": 0.1122,
+    "test_accuracy": 0.1111,
+    "test_f1": 0.0222
+  },
+  "classical_logistic_regression": {
+    "val_accuracy": 0.8856,
+    "test_accuracy": 0.8889,
+    "test_f1": 0.8888
+  }
+}

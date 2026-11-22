@@ -1,0 +1,10 @@
+run_id,run_name,status,start_time,model_type,split_type,val_accuracy,test_accuracy,test_f1,test_fgsm_acc,test_pgd_acc,fgsm_robustness_ratio,pgd_robustness_ratio,latency_ms
+9f79ec23699d4120a56ef819055f31c3,Baseline-RuleBased-Majority,FINISHED,2026-11-22 12:14:06,rule_based_baseline,leakage_free_stratified,0.11222222222222222,0.1111111111111111,0.022222222222222223,,,,,
+16ca6c1f6be147dd85f0b3e53a5f66ba,Baseline-Classical-LogisticRegression,FINISHED,2026-11-22 12:14:06,classical_ml_baseline,leakage_free_stratified,0.8855555555555555,0.8888888888888888,0.8887856252375497,,,,,
+e1e7149276ff4947a1075080a1b107a0,NexusGuard-CNN-Primary,FAILED,2026-11-22 12:14:29,NexusGuardCNN,leakage_free_stratified,0.9522222222222222,0.9655555555555555,0.9655026087847386,0.6667,0.5022,0.6904,0.5201,0.148
+9f73c563692a41fab65900ab7239e81a,Baseline-RuleBased-Majority,FINISHED,2026-11-22 12:15:09,rule_based_baseline,leakage_free_stratified,0.11222222222222222,0.1111111111111111,0.022222222222222223,,,,,
+7ce2075d444344318a55d58bb692b781,Baseline-Classical-LogisticRegression,FINISHED,2026-11-22 12:15:09,classical_ml_baseline,leakage_free_stratified,0.8855555555555555,0.8888888888888888,0.8887856252375497,,,,,
+050db49e0f574bd687d0470da57f682b,NexusGuard-CNN-Primary,FINISHED,2026-11-22 12:15:32,NexusGuardCNN,leakage_free_stratified,0.9544444444444444,0.9666666666666667,0.9666908198547238,0.5933,0.3911,0.6138,0.4046,0.241
+4faef02f6f92422a9ee6dfea601fccf2,Baseline-RuleBased-Majority,FINISHED,2026-11-22 12:17:14,rule_based_baseline,leakage_free_stratified,0.11222222222222222,0.1111111111111111,0.022222222222222223,,,,,
+4de9ac1248c14e61a9f3f9110421e0e1,Baseline-Classical-LogisticRegression,FINISHED,2026-11-22 12:17:14,classical_ml_baseline,leakage_free_stratified,0.8855555555555555,0.8888888888888888,0.8887856252375497,,,,,
+26e641ee42954719aa00805507815f79,NexusGuard-CNN-Primary,FINISHED,2026-11-22 12:18:14,NexusGuardCNN,leakage_free_stratified,0.9666666666666667,0.9677777777777777,0.9677736115232776,0.5833,0.3022,0.6028,0.3123,0.104

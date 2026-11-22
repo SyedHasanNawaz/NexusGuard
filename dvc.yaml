@@ -1,0 +1,68 @@
+stages:
+  download:
+    cmd: .venv/bin/python3 src/data/download.py
+    deps:
+      - configs/config.yaml
+      - src/data/download.py
+    outs:
+      - data/raw/dataset.npz
+
+  validate:
+    cmd: .venv/bin/python3 src/data/validate.py --input data/raw/dataset.npz
+    deps:
+      - configs/config.yaml
+      - data/raw/dataset.npz
+      - src/data/validate.py
+    outs:
+      - reports/validation_report.json:
+          cache: false
+
+  split:
+    cmd: .venv/bin/python3 src/data/split.py
+    deps:
+      - configs/config.yaml
+      - data/raw/dataset.npz
+      - src/data/split.py
+    outs:
+      - data/processed/train.npz
+      - data/processed/val.npz
+      - data/processed/test.npz
+
+  baseline:
+    cmd: .venv/bin/python3 src/models/baselines.py
+    deps:
+      - configs/config.yaml
+      - data/processed/train.npz
+      - data/processed/val.npz
+      - data/processed/test.npz
+      - src/models/baselines.py
+    outs:
+      - reports/baseline_metrics.json:
+          cache: false
+
+  train:
+    cmd: .venv/bin/python3 src/models/train.py
+    deps:
+      - configs/config.yaml
+      - data/processed/train.npz
+      - data/processed/val.npz
+      - data/processed/test.npz
+      - src/attacks/adversarial.py
+      - src/models/cnn.py
+      - src/models/train.py
+    outs:
+      - models/nexusguard_cnn_best.pt
+      - reports/model_metrics.json:
+          cache: false
+
+  export:
+    cmd: .venv/bin/python3 src/models/export_mlflow_report.py
+    deps:
+      - configs/config.yaml
+      - reports/model_metrics.json
+      - src/models/export_mlflow_report.py
+    outs:
+      - reports/mlflow_runs.csv:
+          cache: false
+      - reports/mlflow_summary.png:
+          cache: false

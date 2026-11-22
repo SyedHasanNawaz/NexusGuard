@@ -1,0 +1,15 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.git/
+.gitignore
+mlruns/
+mlflow.db
+models/
+reports/
+data/raw/
+data/processed/
+tmp/

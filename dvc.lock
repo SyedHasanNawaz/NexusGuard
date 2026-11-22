@@ -1,0 +1,158 @@
+schema: '2.0'
+stages:
+  download:
+    cmd: .venv/bin/python3 src/data/download.py
+    deps:
+    - path: configs/config.yaml
+      hash: md5
+      md5: 9083e9434364544a31dc477921af7fd0
+      size: 1224
+    - path: src/data/download.py
+      hash: md5
+      md5: 740aaab80d75b074f2642de71a2f55f1
+      size: 4129
+    outs:
+    - path: data/raw/dataset.npz
+      hash: md5
+      md5: 650cf1b1de40613b7d3d2a193c385412
+      size: 1587236
+  validate:
+    cmd: .venv/bin/python3 src/data/validate.py --input data/raw/dataset.npz
+    deps:
+    - path: configs/config.yaml
+      hash: md5
+      md5: 9083e9434364544a31dc477921af7fd0
+      size: 1224
+    - path: data/raw/dataset.npz
+      hash: md5
+      md5: 650cf1b1de40613b7d3d2a193c385412
+      size: 1587236
+    - path: src/data/validate.py
+      hash: md5
+      md5: e3583d720c97e932dc6c76c4a948e149
+      size: 6847
+    outs:
+    - path: reports/validation_report.json
+      hash: md5
+      md5: 5cc5471d73caf593ebd733751c8da31c
+      size: 2597
+  split:
+    cmd: .venv/bin/python3 src/data/split.py
+    deps:
+    - path: configs/config.yaml
+      hash: md5
+      md5: 9083e9434364544a31dc477921af7fd0
+      size: 1224
+    - path: data/raw/dataset.npz
+      hash: md5
+      md5: 650cf1b1de40613b7d3d2a193c385412
+      size: 1587236
+    - path: src/data/split.py
+      hash: md5
+      md5: 2a40e7a61e70bd4af4075ecfc79a6387
+      size: 5119
+    outs:
+    - path: data/processed/test.npz
+      hash: md5
+      md5: a9ed790787844d1e63e66d3d693c7f9c
+      size: 477401
+    - path: data/processed/train.npz
+      hash: md5
+      md5: cb1c0a6b32a4bcdb1f45b51a83431209
+      size: 2221742
+    - path: data/processed/val.npz
+      hash: md5
+      md5: 5902836483d066149970fa35f7d91c59
+      size: 476916
+  baseline:
+    cmd: .venv/bin/python3 src/models/baselines.py
+    deps:
+    - path: configs/config.yaml
+      hash: md5
+      md5: 9083e9434364544a31dc477921af7fd0
+      size: 1224
+    - path: data/processed/test.npz
+      hash: md5
+      md5: a9ed790787844d1e63e66d3d693c7f9c
+      size: 477401
+    - path: data/processed/train.npz
+      hash: md5
+      md5: cb1c0a6b32a4bcdb1f45b51a83431209
+      size: 2221742
+    - path: data/processed/val.npz
+      hash: md5
+      md5: 5902836483d066149970fa35f7d91c59
+      size: 476916
+    - path: src/models/baselines.py
+      hash: md5
+      md5: fb51766f657e476a640ecdde6fc5625c
+      size: 6361
+    outs:
+    - path: reports/baseline_metrics.json
+      hash: md5
+      md5: aeb4c95fc38e1ad4233ca60595d7242e
+      size: 234
+  train:
+    cmd: .venv/bin/python3 src/models/train.py
+    deps:
+    - path: configs/config.yaml
+      hash: md5
+      md5: 9083e9434364544a31dc477921af7fd0
+      size: 1224
+    - path: data/processed/test.npz
+      hash: md5
+      md5: a9ed790787844d1e63e66d3d693c7f9c
+      size: 477401
+    - path: data/processed/train.npz
+      hash: md5
+      md5: cb1c0a6b32a4bcdb1f45b51a83431209
+      size: 2221742
+    - path: data/processed/val.npz
+      hash: md5
+      md5: 5902836483d066149970fa35f7d91c59
+      size: 476916
+    - path: src/attacks/adversarial.py
+      hash: md5
+      md5: d6dedb165f7b406b828c51349ba19c6b
+      size: 3766
+    - path: src/models/cnn.py
+      hash: md5
+      md5: b806a3c98877668e35a5769c417e34af
+      size: 1774
+    - path: src/models/train.py
+      hash: md5
+      md5: a4cb36f758ef298dd82b01ebbc0f05c4
+      size: 10306
+    outs:
+    - path: models/nexusguard_cnn_best.pt
+      hash: md5
+      md5: 7b24ba6038eb10fdc418260a64f601de
+      size: 431309
+    - path: reports/model_metrics.json
+      hash: md5
+      md5: bd45e05283b2a1954210d8f41070f8e3
+      size: 600
+  export:
+    cmd: .venv/bin/python3 src/models/export_mlflow_report.py
+    deps:
+    - path: configs/config.yaml
+      hash: md5
+      md5: 9083e9434364544a31dc477921af7fd0
+      size: 1224
+    - path: reports/model_metrics.json
+      hash: md5
+      md5: bd45e05283b2a1954210d8f41070f8e3
+      size: 600
+    - path: src/models/export_mlflow_report.py
+      hash: md5
+      md5: c7a063535971229de8ed1d9970422195
+      size: 8161
+    outs:
+    - path: reports/mlflow_runs.csv
+      hash: md5
+      md5: d422ae27f983b3eefdce789d89382a1b
+      size: 2033
+    - path: reports/mlflow_summary.png
+      hash: md5
+      md5: a79841bc7ba89d89922d95b5a23774a1
+      size: 168332

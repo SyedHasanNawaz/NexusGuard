@@ -1,0 +1,61 @@
+data:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  raw_file: "data/raw/dataset.npz"
+  train_file: "data/processed/train.npz"
+  val_file: "data/processed/val.npz"
+  test_file: "data/processed/test.npz"
+  dataset_name: "MNIST-Security-Subset"
+  num_samples: 6000
+  num_classes: 10
+  image_shape: [1, 28, 28]
+
+validation:
+  min_samples: 1000
+  expected_channels: 1
+  expected_height: 28
+  expected_width: 28
+  pixel_min: 0.0
+  pixel_max: 1.0
+  max_missing_ratio: 0.0
+  expected_classes: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+split:
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+  random_seed: 42
+  stratify: true
+
+baseline:
+  classical_max_iter: 200
+  random_state: 42
+
+model:
+  name: "NexusGuardCNN"
+  in_channels: 1
+  conv1_filters: 16
+  conv2_filters: 32
+  fc_units: 64
+  dropout: 0.25
+  num_classes: 10
+  epochs: 5
+  batch_size: 64
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  optimizer: "Adam"
+
+adversarial:
+  attacks:
+    - name: "FGSM"
+      epsilon: 0.25
+    - name: "PGD"
+      epsilon: 0.25
+      alpha: 0.02
+      num_iter: 10
+  eval_samples: 500
+
+mlflow:
+  experiment_name: "NexusGuard-Adversarial-Defense"
+  registered_model_name: "NexusGuard-CNN-Robust"
+  tracking_uri: "sqlite:///mlflow.db"
