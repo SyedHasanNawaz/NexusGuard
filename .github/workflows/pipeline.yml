@@ -27,13 +27,13 @@ jobs:
           pip install -r requirements.txt
           pip install pytest -e .
 
-      - name: Run Unit & Integration Tests
-        run: |
-          PYTHONPATH=. pytest tests/ -v
-
       - name: Run Core Pipeline Reproducibility Test
         run: |
           ./run_pipeline.sh
+
+      - name: Run Unit & Integration Tests
+        run: |
+          PYTHONPATH=. pytest tests/ -v
 
       - name: Archive Validation and Metrics Artifacts
         uses: actions/upload-artifact@v4

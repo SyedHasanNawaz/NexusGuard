@@ -44,6 +44,9 @@ jobs:
       - name: Data validation gate
         run: python src/data/validate.py --input data/raw/dataset.npz
 
+      - name: Bootstrap local champion for serving tests
+        run: python src/models/train.py --set-champion --run-name ci-bootstrap
+
       - name: Unit tests
         run: PYTHONPATH=. pytest tests/ -v
 

@@ -30,7 +30,7 @@ echo "[Stage 4/6] Benchmarking Baselines (Rule-based & Classical ML) in MLflow..
 $PYTHON src/models/baselines.py
 
 echo "[Stage 5/6] Training Primary CNN, Robustness Stress-Testing (FGSM/PGD) & Model Registry..."
-$PYTHON src/models/train.py
+$PYTHON src/models/train.py --set-champion
 
 echo "--> Generating MLflow Run Logs and Visual Audit Summary..."
 $PYTHON src/models/export_mlflow_report.py
