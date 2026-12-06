@@ -25,3 +25,4 @@
 {"action": "retraining_started", "detail": {"job_id": "e0d124f409eb", "shift_type": null}, "timestamp": "2026-11-28T13:59:45.684591+00:00"}
 {"action": "promotion_decision", "detail": {"action": "rollback", "challenger_version": 8, "champion_version": 5, "job_id": "e0d124f409eb"}, "timestamp": "2026-11-28T14:00:04.652783+00:00"}
 {"action": "model_reload", "detail": {"new_version": 5, "previous_version": 5}, "timestamp": "2026-11-28T14:05:48.990872+00:00"}
+{"action": "model_reload", "detail": {"new_version": 5, "previous_version": 5}, "timestamp": "2026-12-06T16:37:29.056336+00:00"}

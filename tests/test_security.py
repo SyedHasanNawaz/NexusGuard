@@ -102,6 +102,9 @@ def test_audit_log_is_structured(tmp_path):
 def test_model_integrity_pin_enforced(monkeypatch):
     registry = ModelRegistry()
     version = registry.champion_version()
+    pins = {str(version): "expected-digest"}
+    monkeypatch.setattr("src.serving.registry.read_json", lambda p, default=None: pins)
+    monkeypatch.setattr(registry, "artifact_digest", lambda v: "expected-digest")
     assert registry.verify_integrity(version) is True
     monkeypatch.setattr(registry, "artifact_digest", lambda v: "tampered")
     with pytest.raises(RuntimeError, match="INTEGRITY"):
