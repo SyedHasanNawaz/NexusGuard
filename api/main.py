@@ -434,7 +434,17 @@ def job_status(job_id: str):
     job = state().jobs.get(job_id)
     if not job:
         raise HTTPException(404, "Unknown job")
-    return job
+    resp = dict(job)
+    resp["active_version"] = state().version
+    log_path = job.get("log")
+    if log_path and os.path.exists(log_path):
+        try:
+            with open(log_path, "r", encoding="utf-8", errors="replace") as f:
+                lines = f.read().splitlines()
+            resp["log_tail"] = "\n".join(lines[-12:])
+        except OSError:
+            resp["log_tail"] = ""
+    return resp
 
 
 @app.post("/reload", dependencies=[Depends(require_api_key)])

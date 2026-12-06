@@ -64,3 +64,15 @@
 {"action": "drift_alert", "detail": {"key_fingerprint": "e3b0c44298fc", "shift_type": null, "status": "firing"}, "timestamp": "2026-12-06T19:43:40.701709+00:00"}
 {"action": "retraining_started", "detail": {"job_id": "f813cc1f4c98", "shift_type": null}, "timestamp": "2026-12-06T19:43:40.701876+00:00"}
 {"action": "promotion_decision", "detail": {"action": "rollback", "challenger_version": 20, "champion_version": 19, "job_id": "f813cc1f4c98"}, "timestamp": "2026-12-06T19:44:08.683125+00:00"}
+{"action": "model_reload", "detail": {"new_version": 19, "previous_version": 19}, "timestamp": "2026-12-06T20:40:39.237862+00:00"}
+{"action": "model_reload", "detail": {"new_version": 19, "previous_version": 19}, "timestamp": "2026-12-06T20:42:15.439939+00:00"}
+{"action": "simulate_drift", "detail": {"accuracy_drop": 0.0566, "shift_type": "blur"}, "timestamp": "2026-12-06T20:42:46.908499+00:00"}
+{"action": "retraining_started", "detail": {"job_id": "5aed540e1723", "shift_type": "blur"}, "timestamp": "2026-12-06T20:42:47.001350+00:00"}
+{"action": "simulate_drift", "detail": {"accuracy_drop": 0.0566, "shift_type": "blur"}, "timestamp": "2026-12-06T20:43:46.969600+00:00"}
+{"action": "retraining_started", "detail": {"job_id": "1ea06adc2463", "shift_type": "blur"}, "timestamp": "2026-12-06T20:43:47.070723+00:00"}
+{"action": "promotion_decision", "detail": {"action": "rollback", "challenger_version": 22, "champion_version": 19, "job_id": "1ea06adc2463"}, "timestamp": "2026-12-06T20:44:29.626494+00:00"}
+{"action": "simulate_drift", "detail": {"accuracy_drop": 0.0566, "shift_type": "blur"}, "timestamp": "2026-12-06T20:45:19.491318+00:00"}
+{"action": "retraining_started", "detail": {"job_id": "d3039484ee17", "shift_type": "blur"}, "timestamp": "2026-12-06T20:45:19.579310+00:00"}
+{"action": "model_reload", "detail": {"new_version": 19, "previous_version": 19}, "timestamp": "2026-12-06T20:45:24.189792+00:00"}
+{"action": "promotion_decision", "detail": {"action": "rollback", "challenger_version": 23, "champion_version": 19, "job_id": "d3039484ee17"}, "timestamp": "2026-12-06T20:46:02.917192+00:00"}
+{"action": "model_reload", "detail": {"new_version": 19, "previous_version": 19}, "timestamp": "2026-12-06T21:19:59.798675+00:00"}

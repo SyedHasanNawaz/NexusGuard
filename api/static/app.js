@@ -1,20 +1,90 @@
 const $ = (id) => document.getElementById(id);
 let currentImage = null;
 let currentJob = null;
+let jobStartedAt = null;
+let pollErrors = 0;
+
+// Resolve Grafana link dynamically for both localhost and remote EC2 deployments
+(() => {
+  const gLink = $('grafana-link');
+  if (gLink && location.hostname) {
+    gLink.href = `${location.protocol}//${location.hostname}:3001`;
+  }
+  const savedKey = sessionStorage.getItem('nexusguard_api_key');
+  if (savedKey && $('api-key')) $('api-key').value = savedKey;
+  $('api-key')?.addEventListener('input', (e) => {
+    sessionStorage.setItem('nexusguard_api_key', e.target.value);
+  });
+})();
 
 function apiKeyHeaders() {
-  const key = $('api-key').value.trim();
+  const key = $('api-key')?.value.trim() || '';
   return key ? { 'X-API-Key': key } : {};
 }
 
+function showToast(msg, kind = 'info') {
+  const root = $('toast-container');
+  if (!root) return;
+  const el = document.createElement('div');
+  el.className = `toast ${kind === 'ok' ? 'ok' : kind === 'err' ? 'err' : ''}`;
+  el.textContent = msg;
+  root.appendChild(el);
+  setTimeout(() => el.remove(), 4500);
+}
+
+function setResult(id, html, mode = '') {
+  const el = $(id);
+  if (!el) return;
+  el.classList.remove('error', 'success');
+  if (mode) el.classList.add(mode);
+  el.innerHTML = html;
+}
+
+async function withButtonLoading(btnId, busyText, resultId, fn) {
+  const btn = $(btnId);
+  const origHtml = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = `<span class="spinner" aria-hidden="true"></span> ${busyText}`;
+  }
+  try {
+    return await fn();
+  } catch (err) {
+    const msg = err?.message || String(err);
+    if (resultId) setResult(resultId, `<span class="badge badge-danger">Error</span> ${escapeHtml(msg)}`, 'error');
+    showToast(msg, 'err');
+    return null;
+  } finally {
+    if (btn && !(btnId === 'retrain' && currentJob)) {
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+    }
+  }
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
 async function api(path, options = {}) {
-  const res = await fetch(path, {
-    ...options,
-    headers: { 'Content-Type': 'application/json', ...apiKeyHeaders(), ...(options.headers || {}) },
-  });
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body.detail || JSON.stringify(body));
-  return body;
+  const controller = new AbortController();
+  const timeoutMs = options.timeoutMs || 25000;
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(path, {
+      ...options,
+      signal: controller.signal,
+      headers: { 'Content-Type': 'application/json', ...apiKeyHeaders(), ...(options.headers || {}) },
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body.detail || `HTTP ${res.status}: ${JSON.stringify(body)}`);
+    return body;
+  } catch (err) {
+    if (err.name === 'AbortError') throw new Error(`Request timed out (${path})`);
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 function flatten(arr) {
@@ -68,6 +138,22 @@ function showBars(result) {
   });
 }
 
+function renderGateBreakdown(decision) {
+  const root = $('gate-breakdown');
+  if (!root || !decision?.verdict?.checks) return;
+  root.hidden = false;
+  root.innerHTML = '';
+  const checks = decision.verdict.checks;
+  Object.entries(checks).forEach(([key, val]) => {
+    const item = document.createElement('div');
+    item.className = `gate-item ${val.passed ? 'pass' : 'fail'}`;
+    const label = key.replace('no_regression:', '').replace(/_/g, ' ');
+    const metricVal = typeof val.candidate === 'number' ? val.candidate.toFixed(4) : String(val.passed);
+    item.innerHTML = `<span class="g-name">${escapeHtml(label)}</span><span class="g-val">${metricVal} ${val.passed ? '✓' : '✗'}</span>`;
+    root.appendChild(item);
+  });
+}
+
 // ---- drawing canvas ----
 const drawCanvas = $('draw');
 const dctx = drawCanvas.getContext('2d');
@@ -94,29 +180,38 @@ function captureDrawing() {
   for (let i = 0; i < 784; i++) currentImage.push(data[i * 4] / 255);
   renderImage('digit', currentImage);
 }
+
 $('clear').onclick = () => {
   dctx.fillStyle = '#000'; dctx.fillRect(0, 0, 112, 112);
   dctx.strokeStyle = '#fff';
   currentImage = null;
-  $('prediction-result').textContent = 'Canvas cleared.';
+  $('confidence-bars').innerHTML = '';
+  setResult('prediction-result', 'Canvas cleared.');
 };
-$('sample').onclick = async () => {
+
+$('sample').onclick = () => withButtonLoading('sample', 'Loading…', 'prediction-result', async () => {
   const s = await api('/sample?index=' + Math.floor(Math.random() * 900));
   currentImage = s.image;
   renderImage('draw', currentImage);
   renderImage('digit', currentImage);
   renderImage('original', currentImage);
-  $('prediction-result').textContent = `Loaded test sample (true label ${s.label}).`;
-};
+  setResult('prediction-result', `Loaded test sample (true label <b>${s.label}</b>).`);
+});
+
 $('upload-btn').onclick = () => $('upload').click();
-$('upload').onchange = async (e) => {
-  const form = new FormData();
-  form.append('file', e.target.files[0]);
-  const res = await fetch('/predict/upload', { method: 'POST', body: form });
-  const result = await res.json();
-  currentImage = null;
-  $('prediction-result').innerHTML = `Uploaded image → <b>${result.predicted_class}</b> (${(result.confidence * 100).toFixed(1)}%)`;
-  showBars(result);
+$('upload').onchange = (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  withButtonLoading('upload-btn', 'Uploading…', 'prediction-result', async () => {
+    const form = new FormData();
+    form.append('file', file);
+    const res = await fetch('/predict/upload', { method: 'POST', headers: apiKeyHeaders(), body: form });
+    const result = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(result.detail || `Upload failed (${res.status})`);
+    currentImage = null;
+    setResult('prediction-result', `Uploaded image → <b>${result.predicted_class}</b> (${(result.confidence * 100).toFixed(1)}%)`, 'success');
+    showBars(result);
+  });
 };
 
 async function refreshStatus() {
@@ -127,83 +222,186 @@ async function refreshStatus() {
     $('model-version').textContent = 'v' + health.model_version;
     $('explanation-method').textContent = health.explanation_method;
     $('drift-score').textContent = health.drift.drift_score.toFixed(3);
-    $('drift-state').textContent = health.drift.breached ? 'BREACH' : 'normal';
+    const breached = Boolean(health.drift.breached);
+    $('drift-state').textContent = breached ? 'BREACH' : 'normal';
+    $('drift-state').className = 'metric-value ' + (breached ? 'breach' : 'ok');
+    $('nexus-card')?.classList.toggle('breach', breached);
     const mins = Math.floor(health.uptime_seconds / 60);
     $('uptime').textContent = mins + 'm';
+
     const info = await api('/model/info');
     $('model-name').textContent = info.model_name;
     $('score').textContent = info.benchmark?.robustness_score?.toFixed(3) || '—';
     $('registry-info').textContent = JSON.stringify(info, null, 2);
+    if ($('registry-updated')) {
+      $('registry-updated').textContent = `Updated ${new Date().toLocaleTimeString()}`;
+    }
   } catch (e) {
+    $('health-dot').classList.remove('ok');
     $('health-text').textContent = 'offline: ' + e.message;
   }
 }
 
-$('predict').onclick = async () => {
-  if (!currentImage) return $('prediction-result').textContent = 'Draw or load a sample first.';
+$('predict').onclick = () => withButtonLoading('predict', 'Predicting…', 'prediction-result', async () => {
+  if (!currentImage) {
+    setResult('prediction-result', 'Draw or load a sample first.');
+    return;
+  }
   const r = await api('/predict', { method: 'POST', body: JSON.stringify({ image: currentImage }) });
   const sec = r.security || {};
-  $('prediction-result').innerHTML = `Predicted <b>${r.predicted_class}</b> with <b>${(r.confidence * 100).toFixed(1)}%</b> confidence · suspicion <b>${(sec.suspicion_score ?? 0).toFixed(3)}</b> ${sec.suspicious ? '⚠ FLAGGED' : '✓'}`;
+  const badge = sec.suspicious
+    ? '<span class="badge badge-warn">⚠ FLAGGED</span>'
+    : '<span class="badge badge-ok">✓ CLEAN</span>';
+  setResult(
+    'prediction-result',
+    `Predicted <b>${r.predicted_class}</b> with <b>${(r.confidence * 100).toFixed(1)}%</b> confidence · suspicion <b>${(sec.suspicion_score ?? 0).toFixed(3)}</b> ${badge}`,
+    'success'
+  );
   showBars(r);
-};
-$('explain').onclick = async () => {
-  if (!currentImage) return $('prediction-result').textContent = 'Draw or load a sample first.';
+});
+
+$('explain').onclick = () => withButtonLoading('explain', 'Explaining…', 'prediction-result', async () => {
+  if (!currentImage) {
+    setResult('prediction-result', 'Draw or load a sample first.');
+    return;
+  }
   const r = await api('/explain', { method: 'POST', body: JSON.stringify({ image: currentImage }) });
   renderHeatmap('heatmap', r.shap_values);
-  $('prediction-result').innerHTML = `Prediction <b>${r.predicted_class}</b> · explanation via <b>${r.method}</b>`;
+  setResult('prediction-result', `Prediction <b>${r.predicted_class}</b> · explanation via <b>${escapeHtml(r.method)}</b>`, 'success');
   showBars(r);
-};
-$('epsilon').oninput = (e) => $('epsilon-value').textContent = e.target.value;
-$('run-attack').onclick = async () => {
-  if (!currentImage) return $('attack-result').textContent = 'Draw or load a sample first.';
+});
+
+$('epsilon').oninput = (e) => { $('epsilon-value').textContent = e.target.value; };
+
+$('run-attack').onclick = () => withButtonLoading('run-attack', 'Attacking…', 'attack-result', async () => {
+  if (!currentImage) {
+    setResult('attack-result', 'Draw or load a sample first.');
+    return;
+  }
   renderImage('original', currentImage);
   const r = await api('/attack', {
     method: 'POST',
     body: JSON.stringify({ image: currentImage, attack: $('attack-type').value, epsilon: parseFloat($('epsilon').value) }),
   });
   renderImage('adversarial', r.adversarial_image);
-  $('attack-result').innerHTML = `<b>${r.attack}</b> ε=${r.epsilon} · class ${r.original.predicted_class} → <b>${r.adversarial.predicted_class}</b> · confidence drop <b>${r.confidence_drop.toFixed(3)}</b> · changed: ${r.prediction_changed} · detector: <b>${(r.security?.suspicion_score ?? 0).toFixed(3)}</b> ${r.security?.suspicious ? '⚠' : '✓'}`;
-};
-$('simulate').onclick = async () => {
+  const detBadge = r.security?.suspicious
+    ? '<span class="badge badge-warn">⚠ DETECTOR FLAGGED</span>'
+    : '<span class="badge badge-ok">✓</span>';
+  setResult(
+    'attack-result',
+    `<b>${escapeHtml(r.attack)}</b> ε=${r.epsilon} · class ${r.original.predicted_class} → <b>${r.adversarial.predicted_class}</b> · confidence drop <b>${r.confidence_drop.toFixed(3)}</b> · changed: <b>${r.prediction_changed}</b> · detector: <b>${(r.security?.suspicion_score ?? 0).toFixed(3)}</b> ${detBadge}`,
+    r.prediction_changed ? '' : 'success'
+  );
+});
+
+$('simulate').onclick = () => withButtonLoading('simulate', 'Simulating…', 'drift-result', async () => {
   const r = await api('/demo/simulate-drift', {
-    method: 'POST', body: JSON.stringify({ shift_type: $('shift-type').value }),
+    method: 'POST',
+    body: JSON.stringify({ shift_type: $('shift-type').value }),
+    timeoutMs: 45000,
   });
-  $('drift-result').innerHTML = `Shift <b>${r.shift_type}</b> · champion accuracy ${r.clean_accuracy} → <b>${r.drifted_accuracy}</b> (drop <b>${r.accuracy_drop}</b>)`;
   const d = await api('/drift/check', { method: 'POST', body: '{}' });
-  $('drift-result').innerHTML += `<br>Drift score <b>${d.drift_score}</b> / threshold ${d.threshold} · consecutive breaches ${d.consecutive}`;
-  refreshStatus();
-};
-$('check-drift').onclick = async () => {
+  const badge = d.breached
+    ? '<span class="badge badge-danger">BREACH</span>'
+    : '<span class="badge badge-ok">NORMAL</span>';
+  setResult(
+    'drift-result',
+    `Shift <b>${escapeHtml(r.shift_type)}</b> · champion accuracy ${r.clean_accuracy} → <b>${r.drifted_accuracy}</b> (drop <b>${r.accuracy_drop}</b>)<br>Drift score <b>${d.drift_score}</b> / threshold ${d.threshold} · consecutive breaches ${d.consecutive} ${badge}`
+  );
+  showToast(`Drift simulated (${r.shift_type}): score ${d.drift_score}`, d.breached ? 'err' : 'ok');
+  await refreshStatus();
+});
+
+$('check-drift').onclick = () => withButtonLoading('check-drift', 'Checking…', 'drift-result', async () => {
   const d = await api('/drift/check', { method: 'POST', body: '{}' });
-  $('drift-result').innerHTML = `Drift score <b>${d.drift_score}</b> · breached: <b>${d.breached}</b> · samples: ${d.samples}`;
-  refreshStatus();
-};
-$('retrain').onclick = async () => {
-  const r = await api('/demo/retrain', { method: 'POST', body: JSON.stringify({ shift_type: $('shift-type').value }) });
+  const badge = d.breached
+    ? '<span class="badge badge-danger">BREACH</span>'
+    : '<span class="badge badge-ok">NORMAL</span>';
+  setResult('drift-result', `Drift score <b>${d.drift_score}</b> · breached: <b>${d.breached}</b> · samples: ${d.samples} ${badge}`);
+  await refreshStatus();
+});
+
+$('retrain').onclick = () => withButtonLoading('retrain', 'Starting…', 'job-result', async () => {
+  if (currentJob) return;
+  $('gate-breakdown').hidden = true;
+  $('job-log').hidden = true;
+  const r = await api('/demo/retrain', {
+    method: 'POST',
+    body: JSON.stringify({ shift_type: $('shift-type').value }),
+  });
   currentJob = r.job_id;
-  $('job-result').innerHTML = `Retraining started · job <b>${r.job_id}</b>`;
-  pollJob();
-};
+  jobStartedAt = Date.now();
+  pollErrors = 0;
+  const btn = $('retrain');
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner" aria-hidden="true"></span> Retraining…';
+  }
+  setResult('job-result', `Retraining started · job <b>${escapeHtml(r.job_id)}</b>`);
+  setTimeout(pollJob, 1500);
+});
+
 async function pollJob() {
   if (!currentJob) return;
-  const job = await api('/demo/job/' + currentJob);
-  if (job.status === 'running') {
-    $('job-result').innerHTML = `Retraining <b>running</b> · log: ${job.log}`;
-    setTimeout(pollJob, 3000);
-  } else if (job.status === 'completed') {
-    const d = job.result.decision;
-    $('job-result').innerHTML = ` challenger v${d.challenger_version} · action <b>${d.action}</b> · gates passed: <b>${d.verdict.passed}</b>`;
+  const btn = $('retrain');
+  try {
+    const job = await api('/demo/job/' + currentJob);
+    pollErrors = 0;
+    if (job.log_tail) {
+      $('job-log').hidden = false;
+      $('job-log').textContent = job.log_tail;
+      $('job-log').scrollTop = $('job-log').scrollHeight;
+    }
+    const elapsed = Math.round((Date.now() - (jobStartedAt || Date.now())) / 1000);
+    if (job.status === 'running') {
+      setResult('job-result', `Retraining <span class="badge badge-warn">running · ${elapsed}s</span> · log: <code>${escapeHtml(job.log)}</code>`);
+      setTimeout(pollJob, 2500);
+      return;
+    }
+    if (job.status === 'completed') {
+      const d = job.result.decision;
+      const promoted = d.action === 'promote';
+      const badge = promoted
+        ? '<span class="badge badge-ok">PROMOTED</span>'
+        : '<span class="badge badge-warn">CHAMPION RETAINED</span>';
+      setResult(
+        'job-result',
+        `Challenger <b>v${d.challenger_version}</b> · ${badge} · gates passed: <b>${d.verdict.passed}</b><br>Drifted acc: ${d.champion_drifted_accuracy} → <b>${d.challenger_drifted_accuracy}</b> · ${escapeHtml(d.reason || '')}`,
+        promoted ? 'success' : ''
+      );
+      renderGateBreakdown(d);
+      showToast(
+        promoted ? `Challenger v${d.challenger_version} promoted to Champion!` : `Challenger v${d.challenger_version} retained champion safely`,
+        promoted ? 'ok' : 'info'
+      );
+    } else {
+      setResult('job-result', `<span class="badge badge-danger">Failed</span> ${escapeHtml(job.error || 'Unknown error')}`, 'error');
+      showToast(`Retraining failed: ${job.error || 'Unknown error'}`, 'err');
+    }
     currentJob = null;
-    refreshStatus();
-  } else {
-    $('job-result').innerHTML = `Job <b>failed</b>: ${job.error}`;
-    currentJob = null;
+    if (btn) { btn.disabled = false; btn.textContent = '2 · Trigger retraining'; }
+    await refreshStatus();
+  } catch (err) {
+    pollErrors += 1;
+    if (pollErrors <= 5) {
+      setResult('job-result', `Retraining running (reconnecting ${pollErrors}/5)…`);
+      setTimeout(pollJob, 3000);
+    } else {
+      setResult('job-result', `<span class="badge badge-danger">Polling failed</span> ${escapeHtml(err.message)}`, 'error');
+      currentJob = null;
+      if (btn) { btn.disabled = false; btn.textContent = '2 · Trigger retraining'; }
+    }
   }
 }
-$('rollback').onclick = async () => {
+
+$('rollback').onclick = () => withButtonLoading('rollback', 'Rolling back…', 'job-result', async () => {
   const r = await api('/rollback', { method: 'POST', body: '{}' });
-  $('job-result').innerHTML = `Rolled back to v${r.version} · active champion v${r.active_version}`;
-  refreshStatus();
-};
-$('refresh').onclick = refreshStatus;
+  setResult('job-result', `<span class="badge badge-warn">ROLLED BACK</span> to <b>v${r.version}</b> · active champion <b>v${r.active_version}</b>`);
+  showToast(`Rolled back to champion v${r.active_version}`, 'ok');
+  await refreshStatus();
+});
+
+$('refresh').onclick = () => withButtonLoading('refresh', 'Refreshing…', null, refreshStatus);
+
 refreshStatus();
+setInterval(refreshStatus, 30000);

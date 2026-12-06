@@ -4,105 +4,160 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NexusGuard — Adversarial Robustness Console</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2338bdf8'/><text x='16' y='22' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='20' fill='%2306121f'>N</text></svg>" />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
 <header>
-  <div class="brand"><span class="logo">N</span><div><h1>NexusGuard</h1><p>Continuous Adversarial Robustness Console</p></div></div>
+  <div class="brand">
+    <span class="logo" aria-hidden="true">N</span>
+    <div>
+      <h1>NexusGuard</h1>
+      <p>Continuous Adversarial Robustness Console</p>
+    </div>
+  </div>
   <div class="header-links">
-    <a href="/metrics" target="_blank">Prometheus metrics</a>
-    <a href="http://localhost:3001" target="_blank">Grafana</a>
-    <span id="health-dot" class="dot"></span><span id="health-text">connecting…</span>
+    <a href="/docs" target="_blank" rel="noopener">API Docs</a>
+    <a href="/metrics" target="_blank" rel="noopener">Prometheus metrics</a>
+    <a id="grafana-link" href="http://localhost:3001" target="_blank" rel="noopener">Grafana</a>
+    <span class="health-pill" title="Live API health">
+      <span id="health-dot" class="dot" aria-hidden="true"></span>
+      <span id="health-text">connecting…</span>
+    </span>
   </div>
 </header>
 
 <main>
   <!-- NEXUS CARD -->
-  <section class="nexus-card" id="nexus-card">
+  <section class="nexus-card" id="nexus-card" aria-label="Production Champion Overview">
     <div class="nexus-left">
       <div class="card-label">NEXUS CARD · PRODUCTION CHAMPION</div>
-      <div class="card-model"><span id="model-name">—</span> <span class="version" id="model-version">v—</span></div>
+      <div class="card-model">
+        <span id="model-name">—</span>
+        <span class="version" id="model-version">v—</span>
+      </div>
       <div class="card-sub" id="explanation-method">loading model…</div>
     </div>
     <div class="nexus-metrics">
-      <div class="metric"><span class="metric-value" id="score">—</span><span class="metric-label">Robustness score</span></div>
-      <div class="metric"><span class="metric-value" id="drift-score">—</span><span class="metric-label">Drift score</span></div>
-      <div class="metric"><span class="metric-value" id="uptime">—</span><span class="metric-label">Uptime</span></div>
-      <div class="metric"><span class="metric-value" id="drift-state">—</span><span class="metric-label">Drift status</span></div>
+      <div class="metric">
+        <span class="metric-value" id="score">—</span>
+        <span class="metric-label">Robustness score</span>
+      </div>
+      <div class="metric">
+        <span class="metric-value" id="drift-score">—</span>
+        <span class="metric-label">Drift score</span>
+      </div>
+      <div class="metric">
+        <span class="metric-value" id="uptime">—</span>
+        <span class="metric-label">Uptime</span>
+      </div>
+      <div class="metric">
+        <span class="metric-value" id="drift-state">—</span>
+        <span class="metric-label">Drift status</span>
+      </div>
     </div>
   </section>
 
   <section class="grid">
+    <!-- PANEL 1: LIVE PREDICTION & SHAP -->
     <div class="panel">
       <h2>Live prediction</h2>
       <p class="hint">Draw a digit, upload an image, or load a test sample.</p>
       <div class="canvas-row">
-        <canvas id="draw" width="112" height="112"></canvas>
+        <canvas id="draw" width="112" height="112" aria-label="Digit drawing canvas"></canvas>
         <div class="canvas-actions">
-          <button id="clear">Clear</button>
-          <button id="sample">Load sample</button>
+          <button type="button" id="clear">Clear</button>
+          <button type="button" id="sample">Load sample</button>
           <input type="file" id="upload" accept="image/*" hidden />
-          <button id="upload-btn">Upload image</button>
+          <button type="button" id="upload-btn">Upload image</button>
         </div>
       </div>
       <div class="button-row">
-        <button class="primary" id="predict">Predict</button>
-        <button id="explain">Explain (SHAP)</button>
+        <button type="button" class="primary" id="predict">Predict</button>
+        <button type="button" id="explain">Explain (SHAP)</button>
       </div>
-      <div id="prediction-result" class="result">No prediction yet.</div>
+      <div id="prediction-result" class="result" aria-live="polite">No prediction yet.</div>
       <div id="confidence-bars" class="bars"></div>
       <div id="explanation">
-        <h3>SHAP attribution map</h3>
+        <div class="section-head">
+          <h3>SHAP attribution map</h3>
+          <span class="legend">Blue: low · Red: high</span>
+        </div>
         <div class="canvas-row">
-          <canvas id="digit" width="112" height="112"></canvas>
-          <canvas id="heatmap" width="112" height="112"></canvas>
+          <div><div class="small-label">Input</div><canvas id="digit" width="112" height="112"></canvas></div>
+          <div><div class="small-label">Attribution</div><canvas id="heatmap" width="112" height="112"></canvas></div>
         </div>
       </div>
     </div>
 
+    <!-- PANEL 2: ATTACK SIMULATOR -->
     <div class="panel">
       <h2>Attack simulator</h2>
       <p class="hint">Perturb the input and watch confidence collapse on visually similar images.</p>
-      <label>Attack
-        <select id="attack-type"><option>FGSM</option><option>PGD</option><option>CW</option></select>
+      <label for="attack-type">Attack
+        <select id="attack-type">
+          <option value="FGSM">FGSM</option>
+          <option value="PGD">PGD</option>
+          <option value="CW">CW</option>
+        </select>
       </label>
-      <label>Epsilon <span id="epsilon-value">0.25</span>
+      <label for="epsilon">Epsilon <span id="epsilon-value">0.25</span>
         <input type="range" id="epsilon" min="0.05" max="0.5" step="0.01" value="0.25" />
       </label>
-      <div class="button-row"><button class="primary" id="run-attack">Run attack</button></div>
-      <div id="attack-result" class="result">No attack run yet.</div>
+      <div class="button-row">
+        <button type="button" class="primary" id="run-attack">Run attack</button>
+      </div>
+      <div id="attack-result" class="result" aria-live="polite">No attack run yet.</div>
       <div class="canvas-row">
         <div><div class="small-label">Original</div><canvas id="original" width="112" height="112"></canvas></div>
         <div><div class="small-label">Adversarial</div><canvas id="adversarial" width="112" height="112"></canvas></div>
       </div>
     </div>
 
+    <!-- PANEL 3: CLOSED-LOOP SELF-HEALING -->
     <div class="panel">
       <h2>Closed-loop self-healing</h2>
       <p class="hint">Simulate a data shift, alert the controller, retrain a challenger, then promote or roll back.</p>
-      <label>Shift type
-        <select id="shift-type"><option>gaussian_noise</option><option>brightness</option><option>blur</option><option>occlusion</option><option>fgsm</option></select>
+      <label for="shift-type">Shift type
+        <select id="shift-type">
+          <option value="gaussian_noise">gaussian_noise</option>
+          <option value="brightness">brightness</option>
+          <option value="blur">blur</option>
+          <option value="occlusion">occlusion</option>
+          <option value="fgsm">fgsm</option>
+        </select>
       </label>
       <div class="button-row">
-        <button id="simulate">1 · Simulate drift</button>
-        <button id="check-drift">Drift check</button>
+        <button type="button" id="simulate">1 · Simulate drift</button>
+        <button type="button" id="check-drift">Drift check</button>
       </div>
       <div class="button-row">
-        <button class="primary" id="retrain">2 · Trigger retraining</button>
-        <button id="rollback">Rollback</button>
+        <button type="button" class="primary" id="retrain">2 · Trigger retraining</button>
+        <button type="button" id="rollback">Rollback</button>
       </div>
-      <div id="drift-result" class="result">No drift simulated yet.</div>
-      <div id="job-result" class="result">Idle.</div>
-      <div class="button-row"><button id="refresh">Refresh status</button></div>
+      <div id="drift-result" class="result" aria-live="polite">No drift simulated yet.</div>
+      <div id="job-result" class="result" aria-live="polite">Idle.</div>
+      <div id="gate-breakdown" class="gate-grid" hidden></div>
+      <pre id="job-log" class="job-log" hidden></pre>
+      <div class="button-row">
+        <button type="button" id="refresh">Refresh status</button>
+      </div>
     </div>
   </section>
 
   <section class="panel wide">
-    <h2>Registry &amp; audit trail</h2>
+    <div class="section-head">
+      <h2>Registry &amp; audit trail</h2>
+      <span id="registry-updated" class="legend"></span>
+    </div>
     <pre id="registry-info">Loading…</pre>
-    <label>API key (only if the deployment requires one)<input type="password" id="api-key" placeholder="X-API-Key" /></label>
+    <label for="api-key">API key (only if the deployment requires one)
+      <input type="password" id="api-key" placeholder="X-API-Key" autocomplete="off" />
+    </label>
   </section>
 </main>
+
+<div id="toast-container" class="toast-container" aria-live="polite"></div>
 <script src="/static/app.js"></script>
 </body>
 </html>

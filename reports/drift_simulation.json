@@ -1,12 +1,12 @@
 {
-  "shift_type": "gaussian_noise",
-  "batch_file": "data/drifted/drifted_20261207-003522_gaussian_noise.npz",
+  "shift_type": "blur",
+  "batch_file": "data/drifted/drifted_20261207-014508_blur.npz",
   "latest_batch": "data/drifted/latest.npz",
   "train_batch": "data/drifted/train_augmented.npz",
-  "batch_sha256": "dd0d0e5a829c2eb7bcca56f3a0b4312805f16a0fcfcdce437612a0e2790c7aa2",
-  "champion_version": 17,
-  "clean_accuracy": 0.9622,
-  "drifted_accuracy": 0.6111,
-  "accuracy_drop": 0.3511,
+  "batch_sha256": "76d329fc4d1dc3921de98bc3490109cee6cd3edd2ff893e7a7cc57e2b7ccf548",
+  "champion_version": 19,
+  "clean_accuracy": 0.9633,
+  "drifted_accuracy": 0.9067,
+  "accuracy_drop": 0.0566,
   "samples": 900
 }
