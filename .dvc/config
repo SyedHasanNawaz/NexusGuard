@@ -1,5 +1,7 @@
 [core]
     analytics = false
-    remote = local_storage
+    remote = storage
 ['remote "local_storage"']
     url = /tmp/dvc_remote
+['remote "storage"']
+    url = s3://nexusguard-dvc/dvc
