@@ -1,20 +1,20 @@
 {
-  "run_id": "f0cb306ee0f14fc28152e556947dc8e6",
+  "run_id": "6adb1bbf929b47fe946da100b2feab79",
   "registered_model_name": "NexusGuard-CNN-Robust",
   "metrics": {
-    "test_clean_accuracy": 0.9622222222222222,
-    "test_clean_f1": 0.96218377603982,
-    "test_clean_precision": 0.9633265522247032,
-    "test_clean_recall": 0.9622222222222222,
-    "test_fgsm_accuracy": 0.7227,
-    "test_pgd_accuracy": 0.6211,
-    "fgsm_robustness_ratio": 0.7505,
-    "pgd_robustness_ratio": 0.645,
-    "latency_ms_per_sample": 0.074,
-    "clean_accuracy": 0.9629,
+    "test_clean_accuracy": 0.9633333333333334,
+    "test_clean_f1": 0.9632698957041175,
+    "test_clean_precision": 0.9640069743014134,
+    "test_clean_recall": 0.9633333333333334,
+    "test_fgsm_accuracy": 0.8359,
+    "test_pgd_accuracy": 0.8125,
+    "fgsm_robustness_ratio": 0.8594,
+    "pgd_robustness_ratio": 0.8353,
+    "latency_ms_per_sample": 0.095,
+    "clean_accuracy": 0.9727,
     "total_evaluated": 512,
-    "fgsm_accuracy": 0.7227,
-    "pgd_accuracy": 0.6211
+    "fgsm_accuracy": 0.8359,
+    "pgd_accuracy": 0.8125
   },
   "hyperparameters": {
     "epochs": 5,

@@ -26,3 +26,41 @@
 {"action": "promotion_decision", "detail": {"action": "rollback", "challenger_version": 8, "champion_version": 5, "job_id": "e0d124f409eb"}, "timestamp": "2026-11-28T14:00:04.652783+00:00"}
 {"action": "model_reload", "detail": {"new_version": 5, "previous_version": 5}, "timestamp": "2026-11-28T14:05:48.990872+00:00"}
 {"action": "model_reload", "detail": {"new_version": 5, "previous_version": 5}, "timestamp": "2026-12-06T16:37:29.056336+00:00"}
+{"action": "simulate_drift", "detail": {"accuracy_drop": 0.0178, "shift_type": "blur"}, "timestamp": "2026-12-06T19:12:34.328174+00:00"}
+{"action": "drift_alert", "detail": {"key_fingerprint": "e3b0c44298fc", "shift_type": null, "status": "firing"}, "timestamp": "2026-12-06T19:13:10.685158+00:00"}
+{"action": "retraining_started", "detail": {"job_id": "afdec9a0d5fd", "shift_type": null}, "timestamp": "2026-12-06T19:13:10.685622+00:00"}
+{"action": "promotion_decision", "detail": {"action": "rollback", "challenger_version": 9, "champion_version": 5, "job_id": "afdec9a0d5fd"}, "timestamp": "2026-12-06T19:13:42.130222+00:00"}
+{"action": "retraining_started", "detail": {"job_id": "f892c1e6edab", "shift_type": "blur"}, "timestamp": "2026-12-06T19:18:21.409896+00:00"}
+{"action": "drift_alert", "detail": {"key_fingerprint": "e3b0c44298fc", "shift_type": null, "status": "firing"}, "timestamp": "2026-12-06T19:18:40.688033+00:00"}
+{"action": "retraining_started", "detail": {"job_id": "f61a7da7d56c", "shift_type": null}, "timestamp": "2026-12-06T19:18:40.688365+00:00"}
+{"action": "promotion_decision", "detail": {"action": "rollback", "challenger_version": 10, "champion_version": 5, "job_id": "f892c1e6edab"}, "timestamp": "2026-12-06T19:18:44.799076+00:00"}
+{"action": "promotion_decision", "detail": {"action": "rollback", "challenger_version": 11, "champion_version": 5, "job_id": "f61a7da7d56c"}, "timestamp": "2026-12-06T19:19:08.887972+00:00"}
+{"action": "drift_alert", "detail": {"key_fingerprint": "e3b0c44298fc", "shift_type": null, "status": "firing"}, "timestamp": "2026-12-06T19:20:55.677718+00:00"}
+{"action": "retraining_started", "detail": {"job_id": "ccc90df00622", "shift_type": null}, "timestamp": "2026-12-06T19:20:55.677941+00:00"}
+{"action": "promotion_decision", "detail": {"action": "rollback", "challenger_version": 12, "champion_version": 5, "job_id": "ccc90df00622"}, "timestamp": "2026-12-06T19:21:17.462021+00:00"}
+{"action": "model_reload", "detail": {"new_version": 5, "previous_version": 5}, "timestamp": "2026-12-06T19:21:37.720523+00:00"}
+{"action": "drift_alert", "detail": {"key_fingerprint": "e3b0c44298fc", "shift_type": null, "status": "firing"}, "timestamp": "2026-12-06T19:24:10.693236+00:00"}
+{"action": "retraining_started", "detail": {"job_id": "f6a63d3b5c97", "shift_type": null}, "timestamp": "2026-12-06T19:24:10.693416+00:00"}
+{"action": "promotion_decision", "detail": {"action": "rollback", "challenger_version": 13, "champion_version": 5, "job_id": "f6a63d3b5c97"}, "timestamp": "2026-12-06T19:24:37.282777+00:00"}
+{"action": "drift_alert", "detail": {"key_fingerprint": "e3b0c44298fc", "shift_type": null, "status": "firing"}, "timestamp": "2026-12-06T19:25:55.683789+00:00"}
+{"action": "retraining_started", "detail": {"job_id": "7ca9a106d0d9", "shift_type": null}, "timestamp": "2026-12-06T19:25:55.683996+00:00"}
+{"action": "promotion_decision", "detail": {"action": "rollback", "challenger_version": 14, "champion_version": 5, "job_id": "7ca9a106d0d9"}, "timestamp": "2026-12-06T19:26:19.979896+00:00"}
+{"action": "drift_alert", "detail": {"key_fingerprint": "e3b0c44298fc", "shift_type": null, "status": "firing"}, "timestamp": "2026-12-06T19:27:40.680896+00:00"}
+{"action": "retraining_started", "detail": {"job_id": "bc199743b704", "shift_type": null}, "timestamp": "2026-12-06T19:27:40.681382+00:00"}
+{"action": "promotion_decision", "detail": {"action": "rollback", "challenger_version": 15, "champion_version": 5, "job_id": "bc199743b704"}, "timestamp": "2026-12-06T19:28:01.142671+00:00"}
+{"action": "drift_alert", "detail": {"key_fingerprint": "e3b0c44298fc", "shift_type": null, "status": "firing"}, "timestamp": "2026-12-06T19:29:10.699634+00:00"}
+{"action": "retraining_started", "detail": {"job_id": "5b33d479f646", "shift_type": null}, "timestamp": "2026-12-06T19:29:10.699796+00:00"}
+{"action": "promotion_decision", "detail": {"action": "rollback", "challenger_version": 16, "champion_version": 5, "job_id": "5b33d479f646"}, "timestamp": "2026-12-06T19:29:36.661328+00:00"}
+{"action": "drift_alert", "detail": {"key_fingerprint": "e3b0c44298fc", "shift_type": null, "status": "firing"}, "timestamp": "2026-12-06T19:32:46.376573+00:00"}
+{"action": "retraining_started", "detail": {"job_id": "72fed31d8512", "shift_type": null}, "timestamp": "2026-12-06T19:32:46.377014+00:00"}
+{"action": "promotion_decision", "detail": {"action": "promote", "challenger_version": 17, "champion_version": 4, "job_id": "72fed31d8512"}, "timestamp": "2026-12-06T19:33:18.198492+00:00"}
+{"action": "drift_alert", "detail": {"key_fingerprint": "e3b0c44298fc", "shift_type": null, "status": "firing"}, "timestamp": "2026-12-06T19:33:40.689242+00:00"}
+{"action": "retraining_started", "detail": {"job_id": "ec1ea0fc9a1b", "shift_type": null}, "timestamp": "2026-12-06T19:33:40.689411+00:00"}
+{"action": "promotion_decision", "detail": {"action": "rollback", "challenger_version": 18, "champion_version": 17, "job_id": "ec1ea0fc9a1b"}, "timestamp": "2026-12-06T19:34:06.647182+00:00"}
+{"action": "model_reload", "detail": {"new_version": 5, "previous_version": 5}, "timestamp": "2026-12-06T19:36:42.958212+00:00"}
+{"action": "drift_alert", "detail": {"key_fingerprint": "e3b0c44298fc", "shift_type": null, "status": "firing"}, "timestamp": "2026-12-06T19:38:40.696143+00:00"}
+{"action": "retraining_started", "detail": {"job_id": "da267eb93d15", "shift_type": null}, "timestamp": "2026-12-06T19:38:40.696300+00:00"}
+{"action": "promotion_decision", "detail": {"action": "promote", "challenger_version": 19, "champion_version": 5, "job_id": "da267eb93d15"}, "timestamp": "2026-12-06T19:39:01.992605+00:00"}
+{"action": "drift_alert", "detail": {"key_fingerprint": "e3b0c44298fc", "shift_type": null, "status": "firing"}, "timestamp": "2026-12-06T19:43:40.701709+00:00"}
+{"action": "retraining_started", "detail": {"job_id": "f813cc1f4c98", "shift_type": null}, "timestamp": "2026-12-06T19:43:40.701876+00:00"}
+{"action": "promotion_decision", "detail": {"action": "rollback", "challenger_version": 20, "champion_version": 19, "job_id": "f813cc1f4c98"}, "timestamp": "2026-12-06T19:44:08.683125+00:00"}

@@ -1,71 +1,71 @@
 {
-  "champion_version": 5,
-  "challenger_version": 8,
+  "champion_version": 19,
+  "challenger_version": 20,
   "champion_clean_metrics": {
-    "test_clean_accuracy": 0.9622,
-    "test_clean_f1": 0.9622,
-    "latency_ms_per_sample": 0.071,
-    "fgsm_robustness_ratio": 0.7436,
-    "pgd_robustness_ratio": 0.6143,
+    "test_clean_accuracy": 0.9633,
+    "test_clean_f1": 0.9633,
+    "latency_ms_per_sample": 0.091,
+    "fgsm_robustness_ratio": 0.8674,
+    "pgd_robustness_ratio": 0.8524,
     "total_evaluated": 900,
     "test_file": "data/processed/test.npz",
-    "test_fgsm_accuracy": 0.7156,
-    "test_pgd_accuracy": 0.5911
+    "test_fgsm_accuracy": 0.8356,
+    "test_pgd_accuracy": 0.8211
   },
   "challenger_clean_metrics": {
-    "test_clean_accuracy": 0.9622,
-    "test_clean_f1": 0.9622,
-    "latency_ms_per_sample": 0.06,
-    "fgsm_robustness_ratio": 0.7436,
-    "pgd_robustness_ratio": 0.6155,
+    "test_clean_accuracy": 0.9633,
+    "test_clean_f1": 0.9633,
+    "latency_ms_per_sample": 0.095,
+    "fgsm_robustness_ratio": 0.8674,
+    "pgd_robustness_ratio": 0.8535,
     "total_evaluated": 900,
     "test_file": "data/processed/test.npz",
-    "test_fgsm_accuracy": 0.7156,
-    "test_pgd_accuracy": 0.5922
+    "test_fgsm_accuracy": 0.8356,
+    "test_pgd_accuracy": 0.8222
   },
-  "champion_drifted_accuracy": 0.9444,
-  "challenger_drifted_accuracy": 0.9444,
+  "champion_drifted_accuracy": 0.9544,
+  "challenger_drifted_accuracy": 0.9544,
   "verdict": {
     "passed": false,
     "checks": {
       "no_regression:test_clean_accuracy": {
-        "candidate": 0.9622,
+        "candidate": 0.9633,
         "benchmark": 0.9622,
         "tolerance": 0.005,
         "passed": true
       },
       "no_regression:test_clean_f1": {
-        "candidate": 0.9622,
+        "candidate": 0.9633,
         "benchmark": 0.9622,
         "tolerance": 0.005,
         "passed": true
       },
       "no_regression:test_fgsm_accuracy": {
-        "candidate": 0.7156,
+        "candidate": 0.8356,
         "benchmark": 0.7589,
         "tolerance": 0.05,
         "passed": true
       },
       "no_regression:test_pgd_accuracy": {
-        "candidate": 0.5922,
+        "candidate": 0.8222,
         "benchmark": 0.6367,
         "tolerance": 0.05,
         "passed": true
       },
       "latency_budget": {
-        "candidate": 0.06,
+        "candidate": 0.095,
         "benchmark": 0.124,
         "max_ratio": 1.2,
         "passed": true
       },
       "drifted_accuracy_improvement": {
-        "candidate": 0.9444,
-        "champion": 0.9444,
+        "candidate": 0.9544,
+        "champion": 0.9544,
         "minimum_gain": 0.02,
         "passed": false
       }
     },
-    "candidate_score": 0.8142,
+    "candidate_score": 0.8968,
     "benchmark_score": 0.8361
   },
   "action": "rollback",

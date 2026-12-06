@@ -26,6 +26,31 @@
       "previous_version": 4,
       "new_version": 7,
       "alias": "champion"
+    },
+    {
+      "previous_version": 4,
+      "new_version": 5,
+      "alias": "champion"
+    },
+    {
+      "previous_version": 4,
+      "new_version": 5,
+      "alias": "champion"
+    },
+    {
+      "previous_version": 4,
+      "new_version": 17,
+      "alias": "champion"
+    },
+    {
+      "previous_version": 4,
+      "new_version": 5,
+      "alias": "champion"
+    },
+    {
+      "previous_version": 5,
+      "new_version": 19,
+      "alias": "champion"
     }
   ]
 }
