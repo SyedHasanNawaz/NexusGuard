@@ -1,0 +1,13 @@
+services:
+  api:
+    image: nexusguard:deploy
+    volumes:
+      - ./data:/app/data
+      - ./reports:/app/reports
+      - ./models:/app/models
+      - ./mlflow.db:/app/mlflow.db
+      - ./mlruns:/app/mlruns
+      - /home/hasan/Desktop/NexusGuard/mlruns:/home/hasan/Desktop/NexusGuard/mlruns
+    ports:
+      - "8000:8000"
+    restart: unless-stopped

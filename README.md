@@ -7,6 +7,8 @@
 
 > **Course Project — MLOps (Fall 2026) | Group 7 (23i-0703)**  
 > **Repository**: [https://github.com/SyedHasanNawaz/NexusGuard](https://github.com/SyedHasanNawaz/NexusGuard)
+> **Live deployment**: [http://ec2-3-236-136-122.compute-1.amazonaws.com:8000](http://ec2-3-236-136-122.compute-1.amazonaws.com:8000)
+> **Slide deck**: [Download PPTX](https://github.com/SyedHasanNawaz/NexusGuard/raw/main/docs/NexusGuard_Slide_Deck.pptx)
 
 ---
 
