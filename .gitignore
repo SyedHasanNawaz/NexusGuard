@@ -51,3 +51,7 @@ tmp/
 
 # transient retraining job logs
 reports/retrain_*.log
+
+# SSH / cloud private keys — never commit
+*.pem
+*.key
