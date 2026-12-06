@@ -1,0 +1,12 @@
+route:
+  receiver: nexusguard-controller
+  group_by: [alertname]
+  group_wait: 5s
+  group_interval: 30s
+  repeat_interval: 5m
+
+receivers:
+  - name: nexusguard-controller
+    webhook_configs:
+      - url: http://api:8000/alerts/drift
+        send_resolved: false

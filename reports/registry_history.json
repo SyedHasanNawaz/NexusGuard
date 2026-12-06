@@ -1,0 +1,31 @@
+{
+  "history": [
+    {
+      "previous_version": 4,
+      "new_version": 5,
+      "alias": "champion"
+    },
+    {
+      "previous_version": 5,
+      "new_version": 4,
+      "alias": "champion",
+      "action": "rollback"
+    },
+    {
+      "previous_version": 4,
+      "new_version": 5,
+      "alias": "champion"
+    },
+    {
+      "previous_version": 5,
+      "new_version": 4,
+      "alias": "champion",
+      "action": "rollback"
+    },
+    {
+      "previous_version": 4,
+      "new_version": 7,
+      "alias": "champion"
+    }
+  ]
+}

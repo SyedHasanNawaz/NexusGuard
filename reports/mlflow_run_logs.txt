@@ -3,7 +3,7 @@
 ==========================================================================================
 Experiment Name: NexusGuard-Adversarial-Defense
 Tracking URI:    sqlite:///mlflow.db
-Total Runs:      9
+Total Runs:      12
 ------------------------------------------------------------------------------------------
 Run Name:     Baseline-RuleBased-Majority
 Run ID:       9f79ec23699d4120a56ef819055f31c3
@@ -77,9 +77,45 @@ FGSM Robustness Acc: 0.5833 (Ratio: 0.6028)
 PGD Robustness Acc:  0.3022 (Ratio: 0.3123)
 Latency:             0.104 ms/sample
 ------------------------------------------------------------------------------------------
+Run Name:     NexusGuard-CNN-Primary
+Run ID:       df7ed20c36e543cda4611b1079ef2ba2
+Timestamp:    2026-11-28 11:26:15
+Model Type:   NexusGuardCNN
+Val Accuracy: 0.9711111111111111
+Test Clean Acc: 0.9622222222222222
+FGSM Robustness Acc: 0.7891 (Ratio: 0.8262)
+PGD Robustness Acc:  0.6484 (Ratio: 0.6789)
+Latency:             0.101 ms/sample
+------------------------------------------------------------------------------------------
+Run Name:     NexusGuard-CNN-Primary
+Run ID:       c23cb5b896054b5c850c2571cc1c7e18
+Timestamp:    2026-11-28 11:28:57
+Model Type:   NexusGuardCNN
+Val Accuracy: 0.9711111111111111
+Test Clean Acc: 0.9622222222222222
+FGSM Robustness Acc: 0.7891 (Ratio: 0.8262)
+PGD Robustness Acc:  0.6484 (Ratio: 0.6789)
+Latency:             0.087 ms/sample
+------------------------------------------------------------------------------------------
+Run Name:     challenger-20261128-170042
+Run ID:       9ff520f382c54c318f3083cd8d1bd9bf
+Timestamp:    2026-11-28 12:00:44
+Model Type:   NexusGuardCNN
+Val Accuracy: 0.9633333333333334
+Test Clean Acc: 0.9622222222222222
+FGSM Robustness Acc: 0.7227 (Ratio: 0.7505)
+PGD Robustness Acc:  0.6211 (Ratio: 0.645)
+Latency:             0.085 ms/sample
+------------------------------------------------------------------------------------------
 
 REGISTERED MODEL INVENTORY:
 ------------------------------------------------------------------------------------------
+Model Name: NexusGuard-CNN-Robust | Version: 5 | Stage: None | Status: READY
+Source Run ID: 9ff520f382c54c318f3083cd8d1bd9bf
+Model Name: NexusGuard-CNN-Robust | Version: 4 | Stage: None | Status: READY
+Source Run ID: c23cb5b896054b5c850c2571cc1c7e18
+Model Name: NexusGuard-CNN-Robust | Version: 3 | Stage: None | Status: READY
+Source Run ID: df7ed20c36e543cda4611b1079ef2ba2
 Model Name: NexusGuard-CNN-Robust | Version: 2 | Stage: None | Status: READY
 Source Run ID: 26e641ee42954719aa00805507815f79
 Model Name: NexusGuard-CNN-Robust | Version: 1 | Stage: None | Status: READY

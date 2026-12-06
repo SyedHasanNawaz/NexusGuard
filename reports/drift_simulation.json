@@ -1,0 +1,12 @@
+{
+  "shift_type": "blur",
+  "batch_file": "data/drifted/drifted_20261128-133354_blur.npz",
+  "latest_batch": "data/drifted/latest.npz",
+  "train_batch": "data/drifted/train_augmented.npz",
+  "batch_sha256": "d2f2b405baee2bec504debaf22ad5e46f48b90cb72c85d0e142dbf28827b1ff9",
+  "champion_version": 5,
+  "clean_accuracy": 0.9622,
+  "drifted_accuracy": 0.9444,
+  "accuracy_drop": 0.0178,
+  "samples": 900
+}

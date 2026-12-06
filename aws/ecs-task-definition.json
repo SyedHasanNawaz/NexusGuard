@@ -1,0 +1,39 @@
+{
+  "family": "nexusguard-api",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "1024",
+  "memory": "2048",
+  "executionRoleArn": "arn:aws:iam::${AWS_ACCOUNT_ID}:role/nexusguard-ecs-execution",
+  "taskRoleArn": "arn:aws:iam::${AWS_ACCOUNT_ID}:role/nexusguard-ecs-task",
+  "volumes": [
+    {"name": "mlflow-data", "efsVolumeConfiguration": {"fileSystemId": "${EFS_FILE_SYSTEM_ID}", "rootDirectory": "/", "transitEncryption": "ENABLED"}}
+  ],
+  "containerDefinitions": [
+    {
+      "name": "mlflow",
+      "image": "${ECR_IMAGE}",
+      "essential": true,
+      "command": ["mlflow", "server", "--host", "0.0.0.0", "--port", "5000", "--backend-store-uri", "sqlite:////mlflow/mlflow.db", "--artifacts-destination", "/mlflow/artifacts", "--serve-artifacts", "--allowed-hosts", "*"],
+      "mountPoints": [{"sourceVolume": "mlflow-data", "containerPath": "/mlflow", "readOnly": false}],
+      "portMappings": [{"containerPort": 5000, "protocol": "tcp"}],
+      "healthCheck": {"command": ["CMD-SHELL", "curl -f http://localhost:5000/health || exit 1"], "interval": 30, "timeout": 5, "retries": 5, "startPeriod": 60},
+      "logConfiguration": {"logDriver": "awslogs", "options": {"awslogs-group": "/ecs/nexusguard", "awslogs-region": "${AWS_REGION}", "awslogs-stream-prefix": "mlflow"}}
+    },
+    {
+      "name": "api",
+      "image": "${ECR_IMAGE}",
+      "essential": true,
+      "environment": [
+        {"name": "MLFLOW_TRACKING_URI", "value": "http://localhost:5000"},
+        {"name": "NEXUSGUARD_CONFIG", "value": "configs/config.yaml"}
+      ],
+      "mountPoints": [
+        {"sourceVolume": "mlflow-data", "containerPath": "/mlflow", "readOnly": false}
+      ],
+      "portMappings": [{"containerPort": 8000, "protocol": "tcp"}],
+      "dependsOn": [{"containerName": "mlflow", "condition": "HEALTHY"}],
+      "logConfiguration": {"logDriver": "awslogs", "options": {"awslogs-group": "/ecs/nexusguard", "awslogs-region": "${AWS_REGION}", "awslogs-stream-prefix": "api"}}
+    }
+  ]
+}

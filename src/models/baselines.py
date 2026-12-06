@@ -5,6 +5,7 @@ import os
 import numpy as np
 import yaml
 import mlflow
+from src.serving.common import tracking_uri as resolve_tracking_uri
 from sklearn.dummy import DummyClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
@@ -21,7 +22,7 @@ def run_baselines(config: dict) -> dict:
     val_file = config["data"]["val_file"]
     test_file = config["data"]["test_file"]
     mlflow_cfg = config.get("mlflow", {})
-    tracking_uri = mlflow_cfg.get("tracking_uri", "sqlite:///mlflow.db")
+    tracking_uri = resolve_tracking_uri(config)
     experiment_name = mlflow_cfg.get("experiment_name", "NexusGuard-Adversarial-Defense")
 
     mlflow.set_tracking_uri(tracking_uri)

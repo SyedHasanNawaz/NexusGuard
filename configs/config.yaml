@@ -59,3 +59,55 @@ mlflow:
   experiment_name: "NexusGuard-Adversarial-Defense"
   registered_model_name: "NexusGuard-CNN-Robust"
   tracking_uri: "sqlite:///mlflow.db"
+
+# --- Phase 2: production serving, gates, drift and closed-loop retraining ---
+serving:
+  host: "0.0.0.0"
+  port: 8000
+  model_name: "NexusGuard-CNN-Robust"
+  champion_alias: "champion"
+  max_batch_size: 256
+  shap_background_samples: 100
+  shap_explain_samples: 1
+  alias_poll_interval_seconds: 15
+  api_key_header: "X-API-Key"
+
+drift:
+  reference_split: "train"
+  rolling_window: 200
+  psi_threshold: 0.25
+  min_consecutive_breaches: 2
+  min_drifted_accuracy: 0.75
+  report_path: "reports/drift_report.html"
+  drifted_dir: "data/drifted"
+  shift_types: ["gaussian_noise", "brightness", "blur", "occlusion", "fgsm"]
+
+gates:
+  frozen_test_file: "data/processed/test.npz"
+  benchmark_file: "reports/production_benchmark.json"
+  # Clean accuracy is strict; adversarial metrics allow a 5pp regression so a
+  # challenger can trade a little attack robustness for a large drift recovery.
+  tolerances:
+    test_clean_accuracy: 0.005
+    test_clean_f1: 0.005
+    test_fgsm_accuracy: 0.050
+    test_pgd_accuracy: 0.050
+  max_latency_ratio: 1.20
+  min_drifted_accuracy_improvement: 0.02
+
+registry:
+  champion_alias: "champion"
+  challenger_alias: "challenger"
+  robustness_weights:
+    test_clean_accuracy: 0.5
+    test_fgsm_accuracy: 0.3
+    test_pgd_accuracy: 0.2
+
+security:
+  api_key_header: "X-API-Key"
+  rate_limit_per_minute: 120
+  rate_limit_window_seconds: 60
+  max_upload_bytes: 2097152
+  require_model_integrity: true
+  suspicion_threshold: 0.35
+  allowed_origins: []

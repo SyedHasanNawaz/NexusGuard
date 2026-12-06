@@ -1,6 +1,33 @@
 [
   {
     "name": "NexusGuard-CNN-Robust",
+    "version": 5,
+    "current_stage": "None",
+    "creation_timestamp": "2026-11-28 12:00:54",
+    "source": "models:/m-e330d6ddb48e41e886f64073f7e29c7a",
+    "run_id": "9ff520f382c54c318f3083cd8d1bd9bf",
+    "status": "READY"
+  },
+  {
+    "name": "NexusGuard-CNN-Robust",
+    "version": 4,
+    "current_stage": "None",
+    "creation_timestamp": "2026-11-28 11:29:09",
+    "source": "models:/m-7828ce95a51c41adb83954cfebd95f1b",
+    "run_id": "c23cb5b896054b5c850c2571cc1c7e18",
+    "status": "READY"
+  },
+  {
+    "name": "NexusGuard-CNN-Robust",
+    "version": 3,
+    "current_stage": "None",
+    "creation_timestamp": "2026-11-28 11:26:29",
+    "source": "models:/m-d382a20afcd94cfd89ba06c3f8d0c5f4",
+    "run_id": "df7ed20c36e543cda4611b1079ef2ba2",
+    "status": "READY"
+  },
+  {
+    "name": "NexusGuard-CNN-Robust",
     "version": 2,
     "current_stage": "None",
     "creation_timestamp": "2026-11-22 12:18:32",

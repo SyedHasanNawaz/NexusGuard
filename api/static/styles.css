@@ -1,0 +1,44 @@
+:root{--bg:#0b1220;--panel:#121d31;--panel2:#17263f;--border:#263855;--accent:#38bdf8;--accent2:#22d3ee;--green:#34d399;--red:#fb7185;--text:#e6edf7;--muted:#93a4bd}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 20% -10%,#162842,#0b1220 60%);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 32px;border-bottom:1px solid var(--border);gap:20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#6366f1);font-weight:800;font-size:22px;color:#06121f}
+h1{margin:0;font-size:20px;letter-spacing:.3px}header p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.header-links{display:flex;align-items:center;gap:16px;font-size:12px;color:var(--muted)}
+.header-links a{color:var(--accent);text-decoration:none}.dot{width:9px;height:9px;border-radius:50%;background:var(--red)}
+.dot.ok{background:var(--green);box-shadow:0 0 10px var(--green)}
+main{padding:24px 32px;max-width:1500px;margin:auto}
+.nexus-card{display:flex;justify-content:space-between;gap:24px;align-items:center;background:linear-gradient(120deg,#13233d,#0f1c30);border:1px solid #2b4467;border-radius:18px;padding:22px 26px;box-shadow:0 16px 40px rgba(0,0,0,.25)}
+.card-label{font-size:11px;letter-spacing:2px;color:var(--accent2);font-weight:700}
+.card-model{font-size:24px;font-weight:700;margin-top:6px}.version{color:var(--green);font-size:16px}
+.card-sub{color:var(--muted);font-size:12px;margin-top:4px}
+.nexus-metrics{display:flex;gap:28px;flex-wrap:wrap}
+.metric{display:flex;flex-direction:column;align-items:center;min-width:100px}
+.metric-value{font-size:22px;font-weight:800;color:var(--accent)}.metric-label{font-size:11px;color:var(--muted);margin-top:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px;margin-top:18px}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:20px}
+.panel.wide{margin-top:18px}
+h2{margin:0 0 4px;font-size:16px}h3{margin:18px 0 8px;font-size:13px;color:var(--muted)}
+.hint{color:var(--muted);font-size:12px;margin:0 0 16px}
+button{background:var(--panel2);color:var(--text);border:1px solid #355070;border-radius:9px;padding:9px 14px;font-size:12px;cursor:pointer;transition:.15s}
+button:hover{border-color:var(--accent);transform:translateY(-1px)}
+button.primary{background:linear-gradient(135deg,#0ea5e9,#6366f1);border:none;font-weight:700;color:#fff}
+.canvas-row{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:12px 0}
+canvas{width:112px;height:112px;border-radius:10px;border:1px solid var(--border);background:#000;image-rendering:pixelated}
+.canvas-actions{display:flex;flex-direction:column;gap:8px}
+.button-row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.result{margin-top:12px;padding:12px;background:#0d1728;border:1px solid var(--border);border-radius:10px;font-size:12px;line-height:1.6;min-height:40px}
+.result b{color:var(--accent)}
+.bars{display:grid;gap:4px;margin-top:12px}
+.bar{display:grid;grid-template-columns:18px 1fr 48px;align-items:center;gap:8px;font-size:11px;color:var(--muted)}
+.bar .track{height:8px;background:#1c2c45;border-radius:4px;overflow:hidden}
+.bar .fill{height:100%;background:linear-gradient(90deg,var(--accent),#6366f1)}
+.bar.top .fill{background:linear-gradient(90deg,var(--green),#22d3ee)}
+label{display:block;font-size:12px;color:var(--muted);margin:12px 0}
+label span{color:var(--accent)}
+input[type=range]{width:100%;margin-top:6px;accent-color:var(--accent)}
+select,input[type=password]{display:block;width:100%;margin-top:6px;background:#0d1728;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px}
+.small-label{font-size:11px;color:var(--muted);margin-bottom:5px}
+pre{background:#0a1322;border:1px solid var(--border);border-radius:10px;padding:14px;font-size:11px;color:#b8cbe4;overflow:auto;max-height:320px}
+@media(max-width:700px){.nexus-card{flex-direction:column;align-items:flex-start}main{padding:16px}}

@@ -2,6 +2,7 @@ import argparse
 import json
 import logging
 import os
+import random
 import time
 import numpy as np
 import yaml
@@ -10,10 +11,12 @@ import torch.nn as nn
 from torch.utils.data import TensorDataset, DataLoader
 import mlflow
 import mlflow.pytorch
+from mlflow.tracking import MlflowClient
 from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score
 
 from src.models.cnn import NexusGuardCNN
 from src.attacks.adversarial import evaluate_robustness
+from src.serving.common import tracking_uri as resolve_tracking_uri
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("TrainPipeline")
@@ -22,13 +25,29 @@ def load_config(config_path: str = "configs/config.yaml") -> dict:
     with open(config_path, "r") as f:
         return yaml.safe_load(f)
 
-def train_and_register_model(config: dict) -> dict:
+
+def set_seed(seed: int) -> None:
+    """Make training, shuffling and attack initialisation fully reproducible."""
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.benchmark = False
+
+
+def train_and_register_model(config: dict, run_name: str = None,
+                             set_champion: bool = False,
+                             extra_tags: dict = None) -> dict:
+    seed = int(config.get("split", {}).get("random_seed", 42))
+    set_seed(seed)
     train_file = config["data"]["train_file"]
     val_file = config["data"]["val_file"]
     test_file = config["data"]["test_file"]
     
     mlflow_cfg = config.get("mlflow", {})
-    tracking_uri = mlflow_cfg.get("tracking_uri", "sqlite:///mlflow.db")
+    tracking_uri = resolve_tracking_uri(config)
     experiment_name = mlflow_cfg.get("experiment_name", "NexusGuard-Adversarial-Defense")
     registered_model_name = mlflow_cfg.get("registered_model_name", "NexusGuard-CNN-Robust")
 
@@ -40,12 +59,30 @@ def train_and_register_model(config: dict) -> dict:
     val_npz = np.load(val_file, allow_pickle=True)
     test_npz = np.load(test_file, allow_pickle=True)
 
-    X_train = torch.tensor(train_npz["images"], dtype=torch.float32)
-    y_train = torch.tensor(train_npz["labels"], dtype=torch.long)
+    train_images = train_npz["images"]
+    train_labels = train_npz["labels"]
+    extra_data = config.get("training", {}).get("extra_data")
+    if extra_data:
+        logger.info(f"Augmenting training data with drifted/adversarial batch: {extra_data}")
+        extra = np.load(extra_data, allow_pickle=True)
+        train_images = np.concatenate([train_images, extra["images"]], axis=0)
+        train_labels = np.concatenate([train_labels, extra["labels"]], axis=0)
+        logger.info(f"Training set augmented to {len(train_images)} samples")
+
+    X_train = torch.tensor(train_images, dtype=torch.float32)
+    y_train = torch.tensor(train_labels, dtype=torch.long)
     X_val = torch.tensor(val_npz["images"], dtype=torch.float32)
     y_val = torch.tensor(val_npz["labels"], dtype=torch.long)
     X_test = torch.tensor(test_npz["images"], dtype=torch.float32)
     y_test = torch.tensor(test_npz["labels"], dtype=torch.long)
+
+    adv_cfg = config.get("adversarial", {})
+    attacks = adv_cfg.get("attacks", [
+        {"name": "FGSM", "epsilon": 0.25},
+        {"name": "PGD", "epsilon": 0.25, "alpha": 0.02, "num_iter": 10},
+    ])
+    eval_samples = adv_cfg.get("eval_samples")
+    bounds = (float(X_train.min()), float(X_train.max()))
 
     model_cfg = config.get("model", {})
     batch_size = model_cfg.get("batch_size", 64)
@@ -72,7 +109,7 @@ def train_and_register_model(config: dict) -> dict:
     criterion = nn.CrossEntropyLoss()
     optimizer = torch.optim.Adam(model.parameters(), lr=lr, weight_decay=weight_decay)
 
-    with mlflow.start_run(run_name="NexusGuard-CNN-Primary") as run:
+    with mlflow.start_run(run_name=run_name or "NexusGuard-CNN-Primary") as run:
         run_id = run.info.run_id
         logger.info(f"Active MLflow Run ID: {run_id}")
 
@@ -80,9 +117,13 @@ def train_and_register_model(config: dict) -> dict:
         mlflow.set_tag("architecture", "NexusGuardCNN")
         mlflow.set_tag("framework", "PyTorch")
         mlflow.set_tag("split_isolation", "verified_zero_leakage")
+        mlflow.set_tag("random_seed", seed)
+        for key, value in (extra_tags or {}).items():
+            mlflow.set_tag(key, value)
 
         # Log parameters
         mlflow.log_params({
+            "seed": seed,
             "model_name": model_cfg.get("name", "NexusGuardCNN"),
             "epochs": epochs,
             "batch_size": batch_size,
@@ -177,22 +218,25 @@ def train_and_register_model(config: dict) -> dict:
 
         # Adversarial Robustness Evaluation (FGSM & PGD)
         logger.info("Executing continuous adversarial robustness stress test (FGSM and PGD)...")
-        robustness_metrics = evaluate_robustness(model, test_loader, device, epsilon=0.25)
-        logger.info(f"Robustness Results: Clean Acc: {robustness_metrics['clean_accuracy']:.4f}, "
-                    f"FGSM Acc: {robustness_metrics['fgsm_accuracy']:.4f} (Ratio: {robustness_metrics['fgsm_robustness_ratio']:.4f}), "
-                    f"PGD Acc: {robustness_metrics['pgd_accuracy']:.4f} (Ratio: {robustness_metrics['pgd_robustness_ratio']:.4f})")
+        robustness_metrics = evaluate_robustness(
+            model, test_loader, device,
+            attacks=attacks, max_samples=eval_samples, bounds=bounds)
+        logger.info(f"Robustness Results: {robustness_metrics}")
 
         final_metrics = {
             "test_clean_accuracy": test_acc,
             "test_clean_f1": test_f1,
             "test_clean_precision": test_prec,
             "test_clean_recall": test_rec,
-            "test_fgsm_accuracy": robustness_metrics["fgsm_accuracy"],
-            "test_pgd_accuracy": robustness_metrics["pgd_accuracy"],
-            "fgsm_robustness_ratio": robustness_metrics["fgsm_robustness_ratio"],
-            "pgd_robustness_ratio": robustness_metrics["pgd_robustness_ratio"],
+            "test_fgsm_accuracy": robustness_metrics.get("fgsm_accuracy", 0.0),
+            "test_pgd_accuracy": robustness_metrics.get("pgd_accuracy", 0.0),
+            "fgsm_robustness_ratio": robustness_metrics.get("fgsm_robustness_ratio", 0.0),
+            "pgd_robustness_ratio": robustness_metrics.get("pgd_robustness_ratio", 0.0),
             "latency_ms_per_sample": round(inference_latency_ms, 3)
         }
+        for key, value in robustness_metrics.items():
+            if key not in final_metrics and isinstance(value, (int, float)):
+                final_metrics[key] = value
 
         mlflow.log_metrics(final_metrics)
 
@@ -212,11 +256,20 @@ def train_and_register_model(config: dict) -> dict:
         input_example = X_test[:2].cpu().numpy()
         mlflow.pytorch.log_model(
             pytorch_model=model,
-            artifact_path="model",
+            name="model",
             input_example=input_example,
-            registered_model_name=registered_model_name
+            registered_model_name=registered_model_name,
+            serialization_format="pickle",
         )
         logger.info(f"Successfully registered model '{registered_model_name}' in MLflow Registry!")
+
+        alias = config.get("serving", {}).get("champion_alias", "champion")
+        if set_champion:
+            client = MlflowClient(tracking_uri=tracking_uri)
+            versions = client.search_model_versions(f"name='{registered_model_name}'")
+            newest = max(versions, key=lambda v: int(v.version))
+            client.set_registered_model_alias(registered_model_name, alias, newest.version)
+            logger.info(f"Set alias '{alias}' -> version {newest.version}")
 
         # Export report
         os.makedirs("reports", exist_ok=True)
@@ -239,7 +292,11 @@ def train_and_register_model(config: dict) -> dict:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="NexusGuard Primary Model Training & Registry")
     parser.add_argument("--config", default="configs/config.yaml", help="Path to config file")
+    parser.add_argument("--run-name", default=None, help="MLflow run name (e.g. challenger-<timestamp>)")
+    parser.add_argument("--set-champion", action="store_true", help="Set champion alias on the new version")
+    parser.add_argument("--candidate", action="store_true", help="Tag this run as a retraining candidate")
     args = parser.parse_args()
 
-    cfg = load_config(args.config)
-    train_and_register_model(cfg)
+    tags = {"candidate": "true"} if args.candidate else None
+    train_and_register_model(load_config(args.config), run_name=args.run_name,
+                             set_champion=args.set_champion, extra_tags=tags)

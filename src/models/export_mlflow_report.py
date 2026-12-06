@@ -7,6 +7,7 @@ import pandas as pd
 import yaml
 import mlflow
 from mlflow.tracking import MlflowClient
+from src.serving.common import tracking_uri as resolve_tracking_uri
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("MLflowExporter")
@@ -17,7 +18,7 @@ def load_config(config_path: str = "configs/config.yaml") -> dict:
 
 def export_mlflow_data(config: dict):
     mlflow_cfg = config.get("mlflow", {})
-    tracking_uri = mlflow_cfg.get("tracking_uri", "sqlite:///mlflow.db")
+    tracking_uri = resolve_tracking_uri(config)
     experiment_name = mlflow_cfg.get("experiment_name", "NexusGuard-Adversarial-Defense")
     model_name = mlflow_cfg.get("registered_model_name", "NexusGuard-CNN-Robust")
 
@@ -141,7 +142,7 @@ def export_mlflow_data(config: dict):
             x_indices = np.arange(len(attacks))
             line_bars = axes[1].bar(attacks, acc_scores, color=["#0f9d58", "#ea4335", "#d93025"], width=0.45, edgecolor="black", alpha=0.85)
             axes[1].set_ylim(0.0, 1.05)
-            axes[1].set_title(f"NexusGuard Continuous Adversarial Resilience\nRegistered Artifact: {model_name}:v1", fontsize=12, fontweight="bold")
+            axes[1].set_title(f"NexusGuard Continuous Adversarial Resilience\nRegistered Artifact: {model_name}", fontsize=12, fontweight="bold")
             axes[1].set_ylabel("Accuracy under Attack", fontsize=11)
             axes[1].grid(axis="y", linestyle="--", alpha=0.6)
             for i, bar in enumerate(line_bars):

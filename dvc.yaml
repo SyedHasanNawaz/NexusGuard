@@ -1,6 +1,6 @@
 stages:
   download:
-    cmd: .venv/bin/python3 src/data/download.py
+    cmd: python3src/data/download.py
     deps:
       - configs/config.yaml
       - src/data/download.py
@@ -8,7 +8,7 @@ stages:
       - data/raw/dataset.npz
 
   validate:
-    cmd: .venv/bin/python3 src/data/validate.py --input data/raw/dataset.npz
+    cmd: python3src/data/validate.py --input data/raw/dataset.npz
     deps:
       - configs/config.yaml
       - data/raw/dataset.npz
@@ -18,7 +18,7 @@ stages:
           cache: false
 
   split:
-    cmd: .venv/bin/python3 src/data/split.py
+    cmd: python3src/data/split.py
     deps:
       - configs/config.yaml
       - data/raw/dataset.npz
@@ -29,7 +29,7 @@ stages:
       - data/processed/test.npz
 
   baseline:
-    cmd: .venv/bin/python3 src/models/baselines.py
+    cmd: python3src/models/baselines.py
     deps:
       - configs/config.yaml
       - data/processed/train.npz
@@ -41,7 +41,7 @@ stages:
           cache: false
 
   train:
-    cmd: .venv/bin/python3 src/models/train.py
+    cmd: python3src/models/train.py
     deps:
       - configs/config.yaml
       - data/processed/train.npz
@@ -56,7 +56,7 @@ stages:
           cache: false
 
   export:
-    cmd: .venv/bin/python3 src/models/export_mlflow_report.py
+    cmd: python3src/models/export_mlflow_report.py
     deps:
       - configs/config.yaml
       - reports/model_metrics.json

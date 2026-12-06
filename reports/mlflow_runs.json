@@ -142,5 +142,53 @@
     "fgsm_robustness_ratio": 0.6028,
     "pgd_robustness_ratio": 0.3123,
     "latency_ms": 0.104
+  },
+  {
+    "run_id": "df7ed20c36e543cda4611b1079ef2ba2",
+    "run_name": "NexusGuard-CNN-Primary",
+    "status": "FINISHED",
+    "start_time": "2026-11-28 11:26:15",
+    "model_type": "NexusGuardCNN",
+    "split_type": "leakage_free_stratified",
+    "val_accuracy": 0.9711111111111111,
+    "test_accuracy": 0.9622222222222222,
+    "test_f1": 0.9621907690645379,
+    "test_fgsm_acc": 0.7891,
+    "test_pgd_acc": 0.6484,
+    "fgsm_robustness_ratio": 0.8262,
+    "pgd_robustness_ratio": 0.6789,
+    "latency_ms": 0.101
+  },
+  {
+    "run_id": "c23cb5b896054b5c850c2571cc1c7e18",
+    "run_name": "NexusGuard-CNN-Primary",
+    "status": "FINISHED",
+    "start_time": "2026-11-28 11:28:57",
+    "model_type": "NexusGuardCNN",
+    "split_type": "leakage_free_stratified",
+    "val_accuracy": 0.9711111111111111,
+    "test_accuracy": 0.9622222222222222,
+    "test_f1": 0.9621907690645379,
+    "test_fgsm_acc": 0.7891,
+    "test_pgd_acc": 0.6484,
+    "fgsm_robustness_ratio": 0.8262,
+    "pgd_robustness_ratio": 0.6789,
+    "latency_ms": 0.087
+  },
+  {
+    "run_id": "9ff520f382c54c318f3083cd8d1bd9bf",
+    "run_name": "challenger-20261128-170042",
+    "status": "FINISHED",
+    "start_time": "2026-11-28 12:00:44",
+    "model_type": "NexusGuardCNN",
+    "split_type": "leakage_free_stratified",
+    "val_accuracy": 0.9633333333333334,
+    "test_accuracy": 0.9622222222222222,
+    "test_f1": 0.96218377603982,
+    "test_fgsm_acc": 0.7227,
+    "test_pgd_acc": 0.6211,
+    "fgsm_robustness_ratio": 0.7505,
+    "pgd_robustness_ratio": 0.645,
+    "latency_ms": 0.085
   }
 ]

@@ -1,0 +1,35 @@
+groups:
+  - name: nexusguard.rules
+    rules:
+      - alert: DriftDetected
+        expr: nexusguard_drift_score >= 0.25
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Input/prediction drift detected (score {{ $value }})"
+          description: "Rolling PSI crossed the threshold; trigger challenger retraining."
+
+      - alert: HighErrorRate
+        expr: sum(rate(nexusguard_http_errors_total[1m])) > 0.1
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Serving error rate above 0.1/s"
+
+      - alert: HighLatencyP95
+        expr: histogram_quantile(0.95, sum(rate(nexusguard_http_request_duration_seconds_bucket[1m])) by (le)) > 0.5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "p95 inference latency above 500 ms"
+
+      - alert: ChampionVersionChanged
+        expr: changes(nexusguard_model_version[5m]) > 0
+        for: 0s
+        labels:
+          severity: info
+        annotations:
+          summary: "A new champion model was promoted or rolled back"

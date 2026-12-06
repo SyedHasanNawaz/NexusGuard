@@ -1,0 +1,19 @@
+{
+  "model_name": "NexusGuard-CNN-Robust",
+  "champion_version": 4,
+  "frozen_test_file": "data/processed/test.npz",
+  "frozen_test_sha256": "9a94b1f2ca7e762260dfcb83924cd4a0d4080ac5cc54149905d220d9c6d8af2f",
+  "metrics": {
+    "test_clean_accuracy": 0.9622,
+    "test_clean_f1": 0.9622,
+    "latency_ms_per_sample": 0.124,
+    "fgsm_robustness_ratio": 0.7887,
+    "pgd_robustness_ratio": 0.6617,
+    "total_evaluated": 900,
+    "test_file": "data/processed/test.npz",
+    "test_fgsm_accuracy": 0.7589,
+    "test_pgd_accuracy": 0.6367
+  },
+  "robustness_score": 0.8361,
+  "note": "Frozen production benchmark. Any candidate regression blocks the PR gate."
+}

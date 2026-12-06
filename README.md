@@ -165,3 +165,136 @@ Open `http://localhost:5000` in your browser to inspect runs, adversarial metric
   - Registered Model JSON: [`reports/registered_model.json`](reports/registered_model.json)
   - Terminal Text Audit: [`reports/mlflow_run_logs.txt`](reports/mlflow_run_logs.txt)
   - Visual Evaluation Summary: [`reports/mlflow_summary.png`](reports/mlflow_summary.png)
+
+---
+
+## 7. Phase 2 — Production Serving, Eval Gates, Observability & Self-Healing
+
+This section implements the final-submission requirements: a containerised inference
+service with explanations, eval-gated CI/CD, live observability, and a closed-loop
+retrain/compare/promote-or-rollback cycle.
+
+### 7.1 Architecture
+
+```
+                ┌──────────────── UI (FastAPI static SPA) ────────────────┐
+                │  Nexus card · prediction · SHAP · attack · self-healing │
+                └──────────────────────┬──────────────────────────────────┘
+                                       │
+                    ┌──────────────────▼──────────────────┐
+                    │  FastAPI  (api/main.py)             │
+                    │  /predict /explain /attack /metrics │
+                    │  /drift/check /demo/* /rollback     │
+                    └───┬───────────┬──────────────┬──────┘
+                        │           │              │
+              ┌─────────▼──┐  ┌─────▼──────┐  ┌────▼─────────┐
+              │  MLflow    │  │ Prometheus │  │ Drift engine │
+              │  Registry  │  │ + Grafana  │  │ PSI+Evidently│
+              └─────────┬──┘  └─────┬──────┘  └────┬─────────┘
+                        │           │ alert         │
+                        │   ┌───────▼──────┐        │
+                        │   │ Alertmanager │        │
+                        │   └───────┬──────┘        │
+                        └───────────┼───────────────┘
+                            closed loop: simulate drift → retrain challenger
+                                       → gate → promote / rollback
+```
+
+### 7.2 Run everything locally
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt && pip install -e .
+./run_pipeline.sh                       # Phase 1 pipeline (reproducible base)
+python scripts/freeze_benchmark.py      # freeze champion + test-set SHA-256
+docker compose up --build -d            # API, MLflow, Prometheus, Grafana, Alertmanager
+```
+
+| Service | URL | Credentials |
+| :--- | :--- | :--- |
+| UI / API | `http://localhost:8000` | none locally |
+| Prometheus | `http://localhost:9090` | none |
+| Grafana | `http://localhost:3001` | `admin` / `admin` |
+| MLflow | `http://localhost:5000` | none |
+
+### 7.3 Serving API endpoints
+
+| Method | Path | Purpose |
+| :--- | :--- | :--- |
+| GET | `/health`, `/model/info`, `/sample`, `/metrics` | Health, champion metadata, sample digit, Prometheus metrics |
+| POST | `/predict`, `/predict/upload`, `/predict/batch` | Live predictions with 10-class confidence scores |
+| POST | `/explain` | SHAP attribution map + confidence scores |
+| POST | `/attack` | FGSM / PGD / CW attack with epsilon; before/after confidence |
+| POST | `/drift/check` | Rolling PSI drift score and optional Evidently HTML report |
+| POST | `/demo/simulate-drift` | Generate a versioned shifted batch and feed it through the live API |
+| POST | `/demo/retrain` | Start the closed-loop challenger run (returns job id) |
+| GET | `/demo/job/{id}` | Poll retraining progress |
+| POST | `/alerts/drift` | Alertmanager webhook → closed loop |
+
+Mutating endpoints require `X-API-Key` when `NEXUSGUARD_API_KEY` is set.
+
+### 7.4 Eval gates (CI/CD)
+
+- `.github/workflows/pr-gate.yml` runs on **every pull request**: unit tests → data validation →
+  train PR candidate → `scripts/evaluate_gate.py --latest`. A regression exits non-zero and
+  blocks the PR.
+- `.github/workflows/release.yml` repeats the gate on `main` before build/scan/deploy.
+- The gate verifies the **frozen test-set SHA-256** in `reports/production_benchmark.json`
+  before evaluation, so modifying the test set also blocks release.
+- Tolerances: clean accuracy/F1 ±0.5 pp, FGSM/PGD ±5 pp, latency ≤1.2× champion, plus a
+  required drifted-accuracy improvement for promotion.
+- Configure branch protection on `main` requiring the `eval-gate` check.
+
+### 7.5 Observability
+
+Prometheus scrapes request counts, latency histogram, errors, prediction distribution,
+confidence, `nexusguard_drift_score`, active model version and retrain/promotion/rollback
+counters. Grafana auto-provisions the **NexusGuard** dashboard. Alerts fire on drift
+(`PSI ≥ 0.25` for 30s), high error rate, and p95 latency > 500 ms; Alertmanager posts to
+`/alerts/drift` to start the self-healing loop.
+
+### 7.6 Closed loop and safety
+
+1. `scripts/simulate_drift.py` applies a shift to **validation** data (evaluation batch) and a
+   separate **train** slice (augmentation batch) — the frozen test set is never trained on.
+2. `scripts/retrain_challenger.py` trains a challenger on the augmented set and registers it.
+3. `scripts/promote_or_rollback.py` evaluates both models on the frozen clean test and the
+   drifted validation batch. Only a challenger with no material clean/robustness regression
+   **and** ≥2 pp drift recovery receives the `champion` alias; otherwise the alias is left on
+   the champion (safe rollback). Decisions are in `reports/promotion_decision.json`.
+4. The API watches the alias and hot-reloads within 15 seconds; `/rollback` restores the
+   previous champion from `reports/registry_history.json`.
+
+See `reports/closed_loop_report.json` and `reports/promotion_decision.json` for the recorded
+end-to-end run (challenger v5 improved drifted accuracy 0.8689 → 0.9444 and was promoted).
+
+### 7.7 Security controls
+
+- **HTTP hardening**: security headers (CSP, `X-Frame-Options: DENY`, `nosniff`,
+  `Referrer-Policy`, HSTS, `Permissions-Policy`) and configurable CORS allowlist.
+- **Rate limiting**: per-client sliding window (`security.rate_limit_per_minute`); health
+  and metrics endpoints are exempt, excess requests get HTTP 429 + `Retry-After`.
+- **Authentication**: constant-time `X-API-Key` check on all mutating endpoints; keys are
+  never logged (only a short SHA-256 fingerprint in audit records).
+- **Input validation**: Pydantic models enforce exactly 784 finite pixel values in range;
+  uploads are size-capped, format-checked and protected against decompression bombs.
+- **Adversarial-input detection**: `/security/scan` and every `/predict` response include a
+  suspicion score based on prediction stability under feature squeezing (clean sample
+  ≈0.004, PGD-attacked sample ≈0.75 → flagged).
+- **Model integrity**: `scripts/pin_model_integrity.py` pins SHA-256 digests of registry
+  artifacts in `reports/model_integrity.json`; serving and gates fail closed on tampering.
+- **Audit trail**: append-only `reports/security_audit.log` records alerts, retraining,
+  promotion/rollback, reloads and key fingerprints.
+- **CI security gate**: `scripts/security_scan.py` scans the repo for hardcoded secrets and
+  dangerous patterns (`eval`/`exec`, unsafe YAML/pickle), runs on every PR, and blocks on
+  findings with no external network calls.
+- Container runs as non-root with a healthcheck; the AWS release job includes secret and
+  image scanning.
+
+### 7.8 Demo storyboard
+
+See [`docs/DEMO.md`](docs/DEMO.md) for the 5-minute sequence: live prediction, SHAP
+explanation, attack simulation, drift alert, retraining trigger and model promotion.
+
+AWS deployment (ECR/ECS/EFS + OIDC) is wired in `aws/ecs-task-definition.json` and
+`release.yml`, but intentionally deferred until credentials are provided.

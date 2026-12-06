@@ -43,3 +43,11 @@ mlflow.db
 # Temporary
 tmp/
 /tmp/dvc_remote
+
+# Secrets — never commit credentials
+.env
+.env.*
+!.env.example
+
+# transient retraining job logs
+reports/retrain_*.log
