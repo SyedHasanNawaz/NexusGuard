@@ -58,3 +58,5 @@ reports/retrain_*.log
 
 # LibreOffice lock files
 docs/.~lock.*#
+
+*.mp3
