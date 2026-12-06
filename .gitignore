@@ -55,3 +55,6 @@ reports/retrain_*.log
 # SSH / cloud private keys — never commit
 *.pem
 *.key
+
+# LibreOffice lock files
+docs/.~lock.*#
