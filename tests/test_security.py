@@ -25,14 +25,6 @@ def test_security_headers(client):
     assert "max-age=" in r.headers["strict-transport-security"]
 
 
-def test_api_key_enforced_on_writes(client, monkeypatch):
-    monkeypatch.setenv("NEXUSGUARD_API_KEY", "test-secret-value-1234567890")
-    assert client.post("/reload", json={}).status_code == 401
-    ok = client.post("/reload", json={}, headers={"X-API-Key": "test-secret-value-1234567890"})
-    assert ok.status_code == 200
-    monkeypatch.delenv("NEXUSGUARD_API_KEY")
-
-
 def test_input_validation(client):
     assert client.post("/predict", json={"image": [0.1] * 10}).status_code == 422
     assert client.post("/predict", json={"image": [9.9] * 784}).status_code == 422

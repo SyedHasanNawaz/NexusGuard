@@ -4,37 +4,19 @@ let currentJob = null;
 let jobStartedAt = null;
 let pollErrors = 0;
 
-// Resolve Grafana link dynamically for both localhost and remote EC2 deployments
+// Null-safe DOM helpers: the console must never crash on a missing element.
+const setText = (id, value) => { const el = $(id); if (el) el.textContent = value; };
+const setHtml = (id, value) => { const el = $(id); if (el) el.innerHTML = value; };
+const setHidden = (id, value) => { const el = $(id); if (el) el.hidden = value; };
+
+// Grafana only runs in the local docker-compose stack, so hide it on the live host.
 (() => {
   const gLink = $('grafana-link');
-  if (gLink && location.hostname) {
-    gLink.href = `${location.protocol}//${location.hostname}:3001`;
-  }
-  const savedKey = sessionStorage.getItem('nexusguard_api_key');
-  if (savedKey && $('api-key')) $('api-key').value = savedKey;
-  $('api-key')?.addEventListener('input', (e) => {
-    sessionStorage.setItem('nexusguard_api_key', e.target.value);
-  });
-  (async () => {
-    try {
-      const cfg = await fetch('/ui-config').then((r) => r.json());
-      const row = $('api-key-row');
-      const note = $('auth-note');
-      if (cfg.api_key_required) {
-        if (row) row.hidden = false;
-        if (note) note.hidden = true;
-      } else {
-        if (row) row.hidden = true;
-        if (note) note.hidden = false;
-      }
-    } catch (_) { /* default: hidden */ }
-  })();
+  if (!gLink) return;
+  const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+  if (local) gLink.href = `${location.protocol}//${location.hostname}:3001`;
+  else gLink.hidden = true;
 })();
-
-function apiKeyHeaders() {
-  const key = $('api-key')?.value.trim() || '';
-  return key ? { 'X-API-Key': key } : {};
-}
 
 function showToast(msg, kind = 'info') {
   const root = $('toast-container');
@@ -88,7 +70,7 @@ async function api(path, options = {}) {
     const res = await fetch(path, {
       ...options,
       signal: controller.signal,
-      headers: { 'Content-Type': 'application/json', ...apiKeyHeaders(), ...(options.headers || {}) },
+      headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
     });
     const body = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(body.detail || `HTTP ${res.status}: ${JSON.stringify(body)}`);
@@ -199,7 +181,7 @@ $('clear').onclick = () => {
   dctx.fillStyle = '#000'; dctx.fillRect(0, 0, 112, 112);
   dctx.strokeStyle = '#fff';
   currentImage = null;
-  $('confidence-bars').innerHTML = '';
+  setHtml('confidence-bars', '');
   setResult('prediction-result', 'Canvas cleared.');
 };
 
@@ -219,7 +201,7 @@ $('upload').onchange = (e) => {
   withButtonLoading('upload-btn', 'Uploading…', 'prediction-result', async () => {
     const form = new FormData();
     form.append('file', file);
-    const res = await fetch('/predict/upload', { method: 'POST', headers: apiKeyHeaders(), body: form });
+    const res = await fetch('/predict/upload', { method: 'POST', body: form });
     const result = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(result.detail || `Upload failed (${res.status})`);
     currentImage = null;
@@ -272,28 +254,26 @@ function renderRegistry(info) {
 async function refreshStatus() {
   try {
     const health = await api('/health');
-    $('health-dot').classList.add('ok');
-    $('health-text').textContent = 'healthy';
-    $('model-version').textContent = 'v' + health.model_version;
-    $('explanation-method').textContent = health.explanation_method;
-    $('drift-score').textContent = health.drift.drift_score.toFixed(3);
+    $('health-dot')?.classList.add('ok');
+    setText('health-text', 'healthy');
+    setText('model-version', 'v' + health.model_version);
+    setText('explanation-method', health.explanation_method);
+    setText('drift-score', health.drift.drift_score.toFixed(3));
     const breached = Boolean(health.drift.breached);
-    $('drift-state').textContent = breached ? 'BREACH' : 'normal';
-    $('drift-state').className = 'metric-value ' + (breached ? 'breach' : 'ok');
+    setText('drift-state', breached ? 'BREACH' : 'normal');
+    const stateEl = $('drift-state');
+    if (stateEl) stateEl.className = 'metric-value ' + (breached ? 'breach' : 'ok');
     $('nexus-card')?.classList.toggle('breach', breached);
-    const mins = Math.floor(health.uptime_seconds / 60);
-    $('uptime').textContent = mins + 'm';
+    setText('uptime', Math.floor(health.uptime_seconds / 60) + 'm');
 
     const info = await api('/model/info');
-    $('model-name').textContent = info.model_name;
-    $('score').textContent = info.benchmark?.robustness_score?.toFixed(3) || '—';
+    setText('model-name', info.model_name);
+    setText('score', info.benchmark?.robustness_score?.toFixed(3) || '—');
     renderRegistry(info);
-    if ($('registry-updated')) {
-      $('registry-updated').textContent = `Updated ${new Date().toLocaleTimeString()}`;
-    }
+    setText('registry-updated', `Updated ${new Date().toLocaleTimeString()}`);
   } catch (e) {
-    $('health-dot').classList.remove('ok');
-    $('health-text').textContent = 'offline: ' + e.message;
+    $('health-dot')?.classList.remove('ok');
+    setText('health-text', 'offline: ' + e.message);
   }
 }
 
@@ -326,7 +306,7 @@ $('explain').onclick = () => withButtonLoading('explain', 'Explaining…', 'pred
   showBars(r);
 });
 
-$('epsilon').oninput = (e) => { $('epsilon-value').textContent = e.target.value; };
+$('epsilon').oninput = (e) => setText('epsilon-value', e.target.value);
 
 $('run-attack').onclick = () => withButtonLoading('run-attack', 'Attacking…', 'attack-result', async () => {
   if (!currentImage) {
@@ -404,8 +384,9 @@ async function pollJob() {
     pollErrors = 0;
     if (job.log_tail) {
       $('job-log').hidden = false;
-      $('job-log').textContent = job.log_tail;
-      $('job-log').scrollTop = $('job-log').scrollHeight;
+      setText('job-log', job.log_tail);
+      const logEl = $('job-log');
+      if (logEl) logEl.scrollTop = logEl.scrollHeight;
     }
     const elapsed = Math.round((Date.now() - (jobStartedAt || Date.now())) / 1000);
     if (job.status === 'running') {

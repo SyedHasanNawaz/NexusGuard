@@ -18,8 +18,8 @@
   </div>
   <div class="header-links">
     <a href="/docs" target="_blank" rel="noopener">API Docs</a>
-    <a href="/metrics" target="_blank" rel="noopener">Prometheus metrics</a>
-    <a id="grafana-link" href="http://localhost:3001" target="_blank" rel="noopener">Grafana</a>
+    <a href="/observability">Live metrics</a>
+    <a id="grafana-link" href="http://localhost:3001" target="_blank" rel="noopener">Grafana (local)</a>
     <span class="health-pill" title="Live API health">
       <span id="health-dot" class="dot" aria-hidden="true"></span>
       <span id="health-text">connecting…</span>
@@ -165,10 +165,7 @@
         <div id="gate-breakdown" class="gate-grid" hidden></div>
       </div>
     </div>
-    <label for="api-key" id="api-key-row" hidden>API key (required for this deployment)
-      <input type="password" id="api-key" placeholder="X-API-Key" autocomplete="off" />
-    </label>
-    <p id="auth-note" class="auth-note">No API key needed in this deployment.</p>
+    <p class="auth-note">No authentication is required for this deployment.</p>
   </section>
 </main>
 

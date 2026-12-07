@@ -3,7 +3,6 @@ a closed-loop retraining controller."""
 import asyncio
 import io
 import os
-import secrets
 import threading
 import time
 import uuid
@@ -11,7 +10,7 @@ from contextlib import asynccontextmanager
 
 import numpy as np
 import torch
-from fastapi import Depends, FastAPI, File, Header, HTTPException, Request, UploadFile
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image
@@ -27,8 +26,7 @@ from src.serving.metrics import (
 )
 from src.serving.registry import ModelRegistry
 from src.serving.security import (
-    RateLimitMiddleware, SecurityHeadersMiddleware, adversarial_suspicion,
-    api_key_fingerprint, audit,
+    RateLimitMiddleware, SecurityHeadersMiddleware, adversarial_suspicion, audit,
 )
 
 CONFIG_PATH = os.getenv("NEXUSGUARD_CONFIG", "configs/config.yaml")
@@ -139,13 +137,6 @@ class BatchPayload(BaseModel):
     images: list[list[float]] = Field(min_length=1)
 
 
-def require_api_key(x_api_key: str = Header(default=None)):
-    expected = os.getenv("NEXUSGUARD_API_KEY")
-    if expected and not (x_api_key and secrets.compare_digest(x_api_key, expected)):
-        raise HTTPException(status_code=401, detail="Valid X-API-Key header required")
-    return True
-
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     config = load_config(CONFIG_PATH)
@@ -222,10 +213,10 @@ def metrics():
     return prometheus_response()
 
 
-@app.get("/ui-config")
-def ui_config():
-    """Tell the UI whether an API key is required, so the field stays hidden otherwise."""
-    return {"api_key_required": bool(os.getenv("NEXUSGUARD_API_KEY"))}
+@app.get("/observability")
+def observability():
+    """Human-readable live metrics dashboard (the raw /metrics stays available)."""
+    return FileResponse(os.path.join(STATIC_DIR, "observability.html"))
 
 
 @app.get("/model/info")
@@ -367,18 +358,17 @@ def drift_check(export: bool = False):
     return result
 
 
-@app.post("/alerts/drift", dependencies=[Depends(require_api_key)])
-async def drift_alert(payload: dict, x_api_key: str = Header(default=None)):
+@app.post("/alerts/drift")
+async def drift_alert(payload: dict):
     """Alertmanager webhook: start the closed loop when a drift alert fires."""
     status = str(payload.get("status", "firing")).lower()
     if status != "firing":
         return {"accepted": False, "reason": "resolved"}
-    audit("drift_alert", {"status": status, "shift_type": payload.get("shift_type"),
-                          "key_fingerprint": api_key_fingerprint(x_api_key)})
+    audit("drift_alert", {"status": status, "shift_type": payload.get("shift_type")})
     return start_retraining(payload.get("shift_type"))
 
 
-@app.post("/demo/simulate-drift", dependencies=[Depends(require_api_key)])
+@app.post("/demo/simulate-drift")
 def simulate_drift(payload: dict = None):
     from scripts.simulate_drift import run as run_simulation
     payload = payload or {}
@@ -430,7 +420,7 @@ def start_retraining(shift_type=None):
     return {"accepted": True, "job_id": job_id, "status_url": f"/demo/job/{job_id}"}
 
 
-@app.post("/demo/retrain", dependencies=[Depends(require_api_key)])
+@app.post("/demo/retrain")
 def trigger_retraining(payload: dict = None):
     return start_retraining((payload or {}).get("shift_type"))
 
@@ -453,7 +443,7 @@ def job_status(job_id: str):
     return resp
 
 
-@app.post("/reload", dependencies=[Depends(require_api_key)])
+@app.post("/reload")
 def reload_model():
     previous = state().version
     state().reload()
@@ -461,7 +451,7 @@ def reload_model():
     return {"status": "reloaded", "version": state().version}
 
 
-@app.post("/rollback", dependencies=[Depends(require_api_key)])
+@app.post("/rollback")
 def rollback():
     target = state().registry.rollback()
     ROLLBACK.inc()
