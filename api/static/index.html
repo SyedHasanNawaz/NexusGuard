@@ -150,10 +150,25 @@
       <h2>Registry &amp; audit trail</h2>
       <span id="registry-updated" class="legend"></span>
     </div>
-    <pre id="registry-info">Loading…</pre>
-    <label for="api-key">API key (only if the deployment requires one)
+    <div class="registry-grid">
+      <div class="reg-block">
+        <h3>Serving champion</h3>
+        <div id="champion-summary" class="stat-grid" aria-live="polite">Loading…</div>
+      </div>
+      <div class="reg-block">
+        <h3>Frozen benchmark</h3>
+        <div id="benchmark-summary" class="stat-grid" aria-live="polite">Loading…</div>
+      </div>
+      <div class="reg-block wide">
+        <h3>Last gate decision</h3>
+        <div id="decision-summary" class="decision-summary" aria-live="polite">Loading…</div>
+        <div id="gate-breakdown" class="gate-grid" hidden></div>
+      </div>
+    </div>
+    <label for="api-key" id="api-key-row" hidden>API key (required for this deployment)
       <input type="password" id="api-key" placeholder="X-API-Key" autocomplete="off" />
     </label>
+    <p id="auth-note" class="auth-note">No API key needed in this deployment.</p>
   </section>
 </main>
 

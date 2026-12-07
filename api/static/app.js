@@ -15,6 +15,20 @@ let pollErrors = 0;
   $('api-key')?.addEventListener('input', (e) => {
     sessionStorage.setItem('nexusguard_api_key', e.target.value);
   });
+  (async () => {
+    try {
+      const cfg = await fetch('/ui-config').then((r) => r.json());
+      const row = $('api-key-row');
+      const note = $('auth-note');
+      if (cfg.api_key_required) {
+        if (row) row.hidden = false;
+        if (note) note.hidden = true;
+      } else {
+        if (row) row.hidden = true;
+        if (note) note.hidden = false;
+      }
+    } catch (_) { /* default: hidden */ }
+  })();
 })();
 
 function apiKeyHeaders() {
@@ -214,6 +228,47 @@ $('upload').onchange = (e) => {
   });
 };
 
+function stat(label, value, tone = '') {
+  return `<div class="stat ${tone}"><span class="v">${escapeHtml(String(value))}</span><span class="l">${escapeHtml(label)}</span></div>`;
+}
+
+function renderRegistry(info) {
+  const m = info.metrics || {};
+  const b = info.benchmark?.metrics || {};
+  const d = info.promotion_decision || {};
+  const champ = $('champion-summary');
+  const bench = $('benchmark-summary');
+  const dec = $('decision-summary');
+  if (champ) champ.innerHTML = [
+    stat('Version', 'v' + info.champion_version, 'accent'),
+    stat('Clean accuracy', (m.test_clean_accuracy ?? 0).toFixed(4), 'ok'),
+    stat('FGSM accuracy', (m.test_fgsm_accuracy ?? 0).toFixed(4)),
+    stat('PGD accuracy', (m.test_pgd_accuracy ?? 0).toFixed(4)),
+    stat('Latency', (m.latency_ms_per_sample ?? 0).toFixed(3) + ' ms'),
+  ].join('');
+  if (bench) bench.innerHTML = [
+    stat('Robustness score', info.benchmark?.robustness_score?.toFixed(4) || '—', 'accent'),
+    stat('Clean accuracy', (b.test_clean_accuracy ?? 0).toFixed(4)),
+    stat('FGSM', (b.test_fgsm_accuracy ?? 0).toFixed(4)),
+    stat('PGD', (b.test_pgd_accuracy ?? 0).toFixed(4)),
+    stat('Test hash', (info.benchmark?.frozen_test_sha256 || '').slice(0, 12) + '…'),
+  ].join('');
+  if (dec) {
+    const action = d.action || 'no decision yet';
+    const passed = d.verdict?.passed;
+    const tone = action === 'promote' ? 'promote' : action === 'rollback' ? 'rollback' : '';
+    dec.innerHTML = `
+      <div class="decision-line">
+        <span class="decision-badge ${tone}">${escapeHtml(action.toUpperCase())}</span>
+        <span class="decision-meta">Last challenger evaluated: <b>v${d.challenger_version ?? '—'}</b>
+        · serving champion: <b>v${info.champion_version}</b>
+        · gates ${passed ? 'passed' : 'failed'}</span>
+      </div>
+      <p class="decision-reason">${escapeHtml(d.reason || 'No promotion decision recorded yet.')}</p>`;
+    renderGateBreakdown(d);
+  }
+}
+
 async function refreshStatus() {
   try {
     const health = await api('/health');
@@ -232,7 +287,7 @@ async function refreshStatus() {
     const info = await api('/model/info');
     $('model-name').textContent = info.model_name;
     $('score').textContent = info.benchmark?.robustness_score?.toFixed(3) || '—';
-    $('registry-info').textContent = JSON.stringify(info, null, 2);
+    renderRegistry(info);
     if ($('registry-updated')) {
       $('registry-updated').textContent = `Updated ${new Date().toLocaleTimeString()}`;
     }

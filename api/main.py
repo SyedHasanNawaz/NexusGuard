@@ -222,6 +222,12 @@ def metrics():
     return prometheus_response()
 
 
+@app.get("/ui-config")
+def ui_config():
+    """Tell the UI whether an API key is required, so the field stays hidden otherwise."""
+    return {"api_key_required": bool(os.getenv("NEXUSGUARD_API_KEY"))}
+
+
 @app.get("/model/info")
 def model_info():
     s = state()
